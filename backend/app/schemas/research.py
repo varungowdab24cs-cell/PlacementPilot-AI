@@ -46,7 +46,9 @@ class AssessmentAnalyticsRead(BaseModel):
     answered_questions: int
     total_questions: int
     completion_rate: Optional[float]
-    average_time_taken_seconds: Optional[float]
+    average_time_taken_seconds: Optional[float] = Field(
+        description="Unavailable (null): legacy timing has no measurement provenance."
+    )
     completed_at: datetime
 
 

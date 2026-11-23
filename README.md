@@ -76,6 +76,17 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 
 Never commit `.env`.
 
+Catalog maintenance requires a dedicated `CATALOG_ADMIN_API_KEY`. Generate a
+strong random secret locally, configure it in the backend environment or local
+`.env`, and restart the backend after changing it. Send it only from a trusted
+maintenance client in the `X-Catalog-Admin-Key` header over a secure connection.
+Do not put this key in Streamlit, student clients, source control, or shared
+request examples. Missing or whitespace-only configuration disables catalog
+writes with HTTP 503; missing or incorrect credentials return HTTP 403.
+Student bearer tokens do not authorize catalog writes. Public catalog reads
+and the existing student assessment creation/start/submission workflow remain
+available under their existing access rules.
+
 ## Run locally
 
 Start the FastAPI backend:
@@ -107,11 +118,19 @@ sample question.
 
 ## Testing
 
-Run the backend tests from the repository root:
+Run the backend and frontend tests from the repository root:
 
 ```powershell
-pytest
+.venv/Scripts/python.exe -m pytest -q
 ```
+
+The root `conftest.py` overrides developer settings before test collection and
+uses disposable SQLite storage. Tests ignore the real `.env`, use synthetic
+credentials, and reset database contents and service caches between tests.
+Database connections are disposed and temporary storage is removed at shutdown.
+This applies to targeted backend or frontend runs as well. Live Requests/HTTPX
+transports and real embedding model loading are blocked; provider tests must
+use mocks or in-process transports. No manual database bootstrap is needed.
 
 Research analysis can be run on an anonymized participant-level CSV:
 
@@ -143,6 +162,8 @@ limitations are documented in `docs/research_evaluation.md`.
   and topic-wise performance.
 - `GET /assessments/history` - retrieve the authenticated student's completed
   assessment results.
+- `GET /assessments/attempts/{attempt_id}/result` - recover an owned completed
+  result using the same response structure as submission.
 - `GET /adaptive/mastery` - retrieve overall and topic mastery.
 - `GET /adaptive/mastery/topics` - retrieve topic-wise mastery records.
 - `GET /adaptive/weak-topics` - retrieve classified weak topics.

@@ -29,6 +29,8 @@ htmlcov/
 
 # Generated model files
 models/
+!backend/app/models/
+!backend/app/models/*.py
 *.safetensors
 *.bin
 *.pt

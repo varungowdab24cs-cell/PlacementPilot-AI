@@ -74,6 +74,8 @@ def collect_topic_metrics(db: Session, student_id: int) -> list[TopicMetrics]:
 
     practice_totals: dict[int, list[int]] = defaultdict(lambda: [0, 0])
     for record in practice_records:
+        if record.activity_type == 'mcq_assessment':
+            continue  # These answers already contribute through their scored assessment.
         practice_totals[record.topic_id][0] += 1
         practice_totals[record.topic_id][1] += int(record.completed)
 
@@ -121,7 +123,9 @@ def recalculate_student_mastery(
     student_id: int,
     *,
     create_learning_path: bool = True,
+    commit: bool = True,
 ) -> list[MasteryRead]:
+    """Refresh evidence; callers owning a larger transaction pass commit=False."""
     settings = get_settings()
     config = MasteryConfig.from_settings(settings)
     metrics = collect_topic_metrics(db, student_id)
@@ -233,7 +237,10 @@ def recalculate_student_mastery(
                 )
             )
 
-    db.commit()
+    if commit:
+        db.commit()
+    else:
+        db.flush()
     refreshed = list(
         db.scalars(
             select(TopicMastery)

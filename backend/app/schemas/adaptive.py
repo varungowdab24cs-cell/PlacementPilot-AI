@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -20,6 +20,13 @@ class MasteryRead(BaseModel):
 
 
 class OverallMasteryRead(BaseModel):
+    observed_accuracy: Optional[float]
+    correct_answers: int
+    assessed_questions: int
+    completed_attempts: int
+    assessed_topics: int
+    available_topics: int
+    completed_mcq_activities: int
     overall_score: Optional[float]
     classified_topics: int
     total_topics: int
@@ -67,6 +74,11 @@ class RecommendationRead(BaseModel):
 
 
 class LearningPathItemRead(BaseModel):
+    practice_state: Literal["not_started", "in_progress", "completed"] = "not_started"
+    attempt_id: Optional[int] = None
+    result_attempt_id: Optional[int] = None
+    available_questions: int = 0
+    unavailable_reason: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
     id: int

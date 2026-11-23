@@ -132,10 +132,21 @@ class AssessmentStartResponse(BaseModel):
     questions: list[AssessmentQuestion]
 
 
+class AssessmentAttemptRead(AssessmentStartResponse):
+    status: Literal["in_progress", "completed"]
+    completed_at: Optional[datetime]
+    learning_path_item_id: Optional[int]
+    result_attempt_id: Optional[int]
+
+
 class SubmittedAnswer(BaseModel):
     question_id: int
     selected_answer: str = Field(min_length=1, max_length=500)
-    time_taken_seconds: int = Field(ge=0, le=86400)
+    time_taken_seconds: int = Field(
+        default=0, ge=0, le=86400,
+        description="Optional client-supplied legacy timing; 0 is an unavailable placeholder. "
+                    "No measurement provenance is recorded; excluded from timing analytics.",
+    )
 
 
 class AssessmentSubmission(BaseModel):
@@ -151,11 +162,13 @@ class AssessmentSubmission(BaseModel):
 
 class AnswerResult(BaseModel):
     question_id: int
-    selected_answer: str
+    prompt: str
+    options: list[str]
+    selected_answer: Optional[str]
     correct_answer: str
     explanation: Optional[str]
     is_correct: bool
-    time_taken_seconds: int
+    time_taken_seconds: Optional[int]
 
 
 class TopicPerformance(BaseModel):

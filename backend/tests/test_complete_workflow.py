@@ -1,8 +1,20 @@
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 
+from backend.app.core.config import get_settings
 from backend.app.main import app
+
+
+CATALOG_HEADERS = {"X-Catalog-Admin-Key": "synthetic-catalog-test-key"}
+
+
+@pytest.fixture(autouse=True)
+def configure_catalog_key(monkeypatch):
+    monkeypatch.setattr(
+        get_settings(), "catalog_admin_api_key", CATALOG_HEADERS["X-Catalog-Admin-Key"]
+    )
 
 
 def test_student_assessment_adaptive_workflow() -> None:
@@ -24,14 +36,17 @@ def test_student_assessment_adaptive_workflow() -> None:
 
         subject = client.post(
             "/subjects",
+            headers=CATALOG_HEADERS,
             json={"name": f"Workflow Subject {uuid4().hex}"},
         ).json()
         topic = client.post(
             "/topics",
+            headers=CATALOG_HEADERS,
             json={"subject_id": subject["id"], "name": f"Workflow Topic {uuid4().hex}"},
         ).json()
         question = client.post(
             "/questions",
+            headers=CATALOG_HEADERS,
             json={
                 "topic_id": topic["id"],
                 "prompt": "Which value is correct?",

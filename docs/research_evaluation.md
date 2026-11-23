@@ -23,7 +23,8 @@ by `RESEARCHER_API_KEY`. Student analytics use the student's bearer token.
 - Pre-test and post-test scores are means of observed, phase-tagged scores.
 - Topic mastery timelines come from persisted mastery-history snapshots.
 - Assessment completion is answered questions divided by assessment questions.
-- Question timing is the mean of recorded `time_taken_seconds` values.
+- Question timing is unavailable: legacy `time_taken_seconds` values lack
+  trustworthy measurement provenance. The compatibility aggregate is always null.
 - DSA practice includes observed self-reported external-problem outcomes.
 - Missing scores remain `null` and are excluded from the statistic requiring
   that observation. They are never converted to zero.

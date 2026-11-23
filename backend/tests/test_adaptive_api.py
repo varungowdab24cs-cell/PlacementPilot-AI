@@ -1,22 +1,37 @@
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 
+from backend.app.core.config import get_settings
 from backend.app.main import app
+
+
+CATALOG_HEADERS = {"X-Catalog-Admin-Key": "synthetic-catalog-test-key"}
+
+
+@pytest.fixture(autouse=True)
+def configure_catalog_key(monkeypatch):
+    monkeypatch.setattr(
+        get_settings(), "catalog_admin_api_key", CATALOG_HEADERS["X-Catalog-Admin-Key"]
+    )
 
 
 def test_adaptive_endpoints_use_assessment_and_practice_history() -> None:
     with TestClient(app) as client:
         subject = client.post(
             "/subjects",
+            headers=CATALOG_HEADERS,
             json={"name": f"Adaptive Subject {uuid4().hex}"},
         ).json()
         topic = client.post(
             "/topics",
+            headers=CATALOG_HEADERS,
             json={"subject_id": subject["id"], "name": f"Adaptive Topic {uuid4().hex}"},
         ).json()
         question = client.post(
             "/questions",
+            headers=CATALOG_HEADERS,
             json={
                 "topic_id": topic["id"],
                 "prompt": "Adaptive question?",
@@ -79,6 +94,17 @@ def test_adaptive_endpoints_use_assessment_and_practice_history() -> None:
         item for item in path.json()["items"] if item["topic_id"] == topic["id"]
     )
     with TestClient(app) as client:
+        practice_question = client.post('/questions', headers=CATALOG_HEADERS, json={
+            'topic_id': topic['id'], 'prompt': 'Scored medium practice?', 'difficulty': 'medium',
+            'options': ['A', 'B'], 'correct_answer': 'A', 'estimated_solving_time_seconds': 30,
+        })
+        assert practice_question.status_code == 201
+        started = client.post(f"/adaptive/learning-path/items/{path_item['id']}/start", headers=headers)
+        assert started.status_code == 200
+        finished = client.post(f"/assessments/{started.json()['attempt_id']}/submit", headers=headers, json={
+            'answers': [{'question_id': practice_question.json()['id'], 'selected_answer': 'A', 'time_taken_seconds': 5}],
+        })
+        assert finished.status_code == 200
         practice = client.post(
             "/adaptive/practice",
             headers=headers,
@@ -89,7 +115,6 @@ def test_adaptive_endpoints_use_assessment_and_practice_history() -> None:
                 "completed": True,
                 "questions_completed": 1,
                 "total_questions": 1,
-                "learning_path_item_id": path_item["id"],
             },
         )
         updated_path = client.get("/adaptive/learning-path", headers=headers)

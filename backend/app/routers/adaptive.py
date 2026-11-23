@@ -32,6 +32,9 @@ from backend.app.services.mastery import (
 )
 
 router = APIRouter(prefix="/adaptive", tags=["adaptive learning"])
+from backend.app.services.path_practice import availability, start_practice, practice_discovery
+from backend.app.services.student_metrics import observed_performance
+from backend.app.schemas.assessment import AssessmentStartResponse
 DatabaseSession = Annotated[Session, Depends(get_db)]
 CurrentStudent = Annotated[Student, Depends(get_current_student)]
 
@@ -56,6 +59,7 @@ def get_overall_mastery(
     topics = [_mastery_read(record) for record in records]
     scored = [topic.mastery_score for topic in topics if topic.mastery_score is not None]
     return OverallMasteryRead(
+        **observed_performance(db, student.id),
         overall_score=round(sum(scored) / len(scored), 2) if scored else None,
         classified_topics=len(scored),
         total_topics=len(topics),
@@ -132,9 +136,14 @@ def get_learning_path(
         .order_by(LearningPath.id.desc())
     )
     if path is None:
+        from backend.app.models import AssessmentAttempt
+        has_evidence = db.scalar(select(AssessmentAttempt.id).where(
+            AssessmentAttempt.student_id == student.id,
+            AssessmentAttempt.completed_at.is_not(None)).limit(1)) is not None
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="No active learning path exists",
+            detail=("Your benchmark is saved, but no active path is available. Refresh or contact support."
+                    if has_evidence else "Complete a benchmark assessment to build your first learning path."),
         )
     completed, total, progress = learning_path_progress(path)
     return LearningPathRead(
@@ -147,6 +156,7 @@ def get_learning_path(
         progress=progress,
         items=[
             LearningPathItemRead(
+                **practice_discovery(db, item, student.id),
                 id=item.id,
                 topic_id=item.topic_id,
                 topic_name=item.topic.name,
@@ -157,6 +167,8 @@ def get_learning_path(
                 position=item.position,
                 status=item.status,
                 completed_at=item.completed_at,
+                available_questions=availability(db, item)[0],
+                unavailable_reason=availability(db, item)[1],
             )
             for item in sorted(path.items, key=lambda item: item.position)
         ],
@@ -174,6 +186,9 @@ def record_practice(
 
     path_item = None
     if payload.learning_path_item_id is not None:
+        from backend.app.models.entities import PathPracticeAttempt
+        if db.get(PathPracticeAttempt, payload.learning_path_item_id) is not None:
+            raise HTTPException(409, "Complete this MCQ activity through its assessment submission")
         path_item = db.scalar(
             select(LearningPathItem)
             .join(LearningPath)
@@ -187,6 +202,8 @@ def record_practice(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Learning path item not found",
             )
+        if path_item.activity_type == 'practice':
+            raise HTTPException(409, 'Complete executable MCQ activities through scored assessment submission')
         if path_item.topic_id != payload.topic_id:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -235,3 +252,9 @@ def recalculate_mastery(
     db: DatabaseSession,
 ) -> list[MasteryRead]:
     return recalculate_student_mastery(db, student.id)
+
+
+@router.post('/learning-path/items/{item_id}/start', response_model=AssessmentStartResponse)
+def start_path_practice(item_id: int, student: CurrentStudent, db: DatabaseSession):
+    student_id = student.id
+    return start_practice(db, item_id, student_id)

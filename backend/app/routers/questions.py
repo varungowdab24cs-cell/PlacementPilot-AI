@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from backend.app.core.dependencies import require_catalog_admin_key
 from backend.app.database import get_db
 from backend.app.models import Question, Topic
 from backend.app.schemas.assessment import (
@@ -25,7 +26,12 @@ def _validate_question_values(options: list[str], correct_answer: str) -> None:
         )
 
 
-@router.post("", response_model=QuestionRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=QuestionRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def create_question(payload: QuestionCreate, db: DatabaseSession) -> Question:
     if db.get(Topic, payload.topic_id) is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Topic not found")
@@ -63,7 +69,11 @@ def get_question(question_id: int, db: DatabaseSession) -> Question:
     return question
 
 
-@router.patch("/{question_id}", response_model=QuestionRead)
+@router.patch(
+    "/{question_id}",
+    response_model=QuestionRead,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def update_question(
     question_id: int,
     payload: QuestionUpdate,
@@ -88,7 +98,11 @@ def update_question(
     return question
 
 
-@router.delete("/{question_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{question_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def delete_question(question_id: int, db: DatabaseSession) -> None:
     question = db.get(Question, question_id)
     if question is None:

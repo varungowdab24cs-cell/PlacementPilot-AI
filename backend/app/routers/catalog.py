@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from backend.app.core.dependencies import require_catalog_admin_key
 from backend.app.database import get_db
 from backend.app.models import Subject, Topic
 from backend.app.schemas.assessment import (
@@ -20,7 +21,12 @@ router = APIRouter(tags=["catalog"])
 DatabaseSession = Annotated[Session, Depends(get_db)]
 
 
-@router.post("/subjects", response_model=SubjectRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/subjects",
+    response_model=SubjectRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def create_subject(payload: SubjectCreate, db: DatabaseSession) -> Subject:
     subject = Subject(name=payload.name.strip(), description=payload.description)
     db.add(subject)
@@ -49,7 +55,11 @@ def get_subject(subject_id: int, db: DatabaseSession) -> Subject:
     return subject
 
 
-@router.patch("/subjects/{subject_id}", response_model=SubjectRead)
+@router.patch(
+    "/subjects/{subject_id}",
+    response_model=SubjectRead,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def update_subject(
     subject_id: int,
     payload: SubjectUpdate,
@@ -72,7 +82,11 @@ def update_subject(
     return subject
 
 
-@router.delete("/subjects/{subject_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/subjects/{subject_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def delete_subject(subject_id: int, db: DatabaseSession) -> None:
     subject = db.get(Subject, subject_id)
     if subject is None:
@@ -81,7 +95,12 @@ def delete_subject(subject_id: int, db: DatabaseSession) -> None:
     db.commit()
 
 
-@router.post("/topics", response_model=TopicRead, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/topics",
+    response_model=TopicRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def create_topic(payload: TopicCreate, db: DatabaseSession) -> Topic:
     subject = db.get(Subject, payload.subject_id)
     if subject is None:
@@ -146,7 +165,11 @@ def get_topic(topic_id: int, db: DatabaseSession) -> Topic:
     return topic
 
 
-@router.patch("/topics/{topic_id}", response_model=TopicRead)
+@router.patch(
+    "/topics/{topic_id}",
+    response_model=TopicRead,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def update_topic(
     topic_id: int,
     payload: TopicUpdate,
@@ -169,7 +192,11 @@ def update_topic(
     return topic
 
 
-@router.delete("/topics/{topic_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/topics/{topic_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_catalog_admin_key)],
+)
 def delete_topic(topic_id: int, db: DatabaseSession) -> None:
     topic = db.get(Topic, topic_id)
     if topic is None:

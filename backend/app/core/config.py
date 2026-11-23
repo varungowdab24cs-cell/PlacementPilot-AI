@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     ai_max_context_topics: int = 5
     hf_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     researcher_api_key: str = ""
+    catalog_admin_api_key: str = ""
     cors_origins: list[str] = [
         "http://localhost:8501",
         "http://127.0.0.1:8501",

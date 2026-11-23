@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import Annotated, Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session, selectinload
 
 from backend.app.core.dependencies import get_current_student
@@ -18,6 +18,7 @@ from backend.app.models import (
     Subject,
 )
 from backend.app.schemas.assessment import (
+    AssessmentAttemptRead,
     AnswerResult,
     AssessmentCreate,
     AssessmentQuestion,
@@ -31,8 +32,10 @@ from backend.app.schemas.assessment import (
 from backend.app.services.assessment import (
     answer_is_correct,
     build_topic_performance,
+    normalise_answer,
 )
 from backend.app.services.mastery import recalculate_student_mastery
+from backend.app.services.path_practice import complete_practice, validate_resume
 
 router = APIRouter(prefix="/assessments", tags=["assessments"])
 DatabaseSession = Annotated[Session, Depends(get_db)]
@@ -205,6 +208,81 @@ def start_assessment(
     )
 
 
+def _owned_attempt(db: Session, attempt_id: int, student_id: int) -> AssessmentAttempt:
+    attempt = db.scalar(
+        select(AssessmentAttempt)
+        .where(AssessmentAttempt.id == attempt_id, AssessmentAttempt.student_id == student_id)
+        .options(
+            selectinload(AssessmentAttempt.assessment)
+            .selectinload(Assessment.questions).selectinload(Question.topic),
+            selectinload(AssessmentAttempt.answers).selectinload(StudentAnswer.question),
+        )
+    )
+    if attempt is None:
+        raise HTTPException(status_code=404, detail="Assessment attempt not found")
+    return attempt
+
+
+def _completed_result(attempt: AssessmentAttempt) -> AssessmentResult:
+    if attempt.completed_at is None:
+        raise HTTPException(status_code=409, detail="Assessment attempt is not completed")
+    if attempt.score is None:
+        raise HTTPException(status_code=409, detail="Saved result is incomplete; contact support")
+    answers = sorted(attempt.answers, key=lambda answer: answer.question_id)
+    answers_by_id = {answer.question_id: answer for answer in answers}
+    return AssessmentResult(
+        attempt_id=attempt.id,
+        assessment_id=attempt.assessment_id,
+        score=attempt.score,
+        total_questions=len(attempt.assessment.questions),
+        answered_questions=len(answers),
+        completed_at=attempt.completed_at.replace(tzinfo=timezone.utc),
+        answers=[
+            AnswerResult(
+                question_id=question.id,
+                prompt=question.prompt,
+                options=question.options,
+                selected_answer=answers_by_id[question.id].answer_text if question.id in answers_by_id else None,
+                correct_answer=question.correct_answer,
+                explanation=question.explanation,
+                is_correct=answers_by_id[question.id].is_correct if question.id in answers_by_id else False,
+                time_taken_seconds=answers_by_id[question.id].time_taken_seconds if question.id in answers_by_id else None,
+            )
+            for question in sorted(attempt.assessment.questions, key=lambda question: question.id)
+        ],
+        topic_performance=build_topic_performance(
+            attempt.assessment.questions,
+            {answer.question_id: (answer.is_correct, answer.time_taken_seconds) for answer in answers},
+        ),
+    )
+
+
+@router.get("/attempts/{attempt_id}", response_model=AssessmentAttemptRead)
+def get_safe_attempt(attempt_id: int, student: CurrentStudent, db: DatabaseSession):
+    attempt = _owned_attempt(db, attempt_id, student.id)
+    from backend.app.models.entities import PathPracticeAttempt
+    link = db.scalar(select(PathPracticeAttempt).where(PathPracticeAttempt.attempt_id == attempt.id))
+    if attempt.completed_at is None:
+        validate_resume(db, attempt)
+    return AssessmentAttemptRead(
+        attempt_id=attempt.id, assessment_id=attempt.assessment_id,
+        started_at=attempt.started_at.replace(tzinfo=timezone.utc),
+        completed_at=attempt.completed_at.replace(tzinfo=timezone.utc) if attempt.completed_at else None,
+        status='completed' if attempt.completed_at else 'in_progress',
+        learning_path_item_id=link.learning_path_item_id if link else None,
+        result_attempt_id=attempt.id if attempt.completed_at else None,
+        questions=[AssessmentQuestion.model_validate(q, from_attributes=True)
+                   for q in sorted(attempt.assessment.questions, key=lambda q: q.id)],
+    )
+
+
+@router.get("/attempts/{attempt_id}/result", response_model=AssessmentResult)
+def get_assessment_result(
+    attempt_id: int, student: CurrentStudent, db: DatabaseSession,
+) -> AssessmentResult:
+    return _completed_result(_owned_attempt(db, attempt_id, student.id))
+
+
 @router.post("/{attempt_id}/submit", response_model=AssessmentResult)
 def submit_assessment(
     attempt_id: int,
@@ -212,89 +290,70 @@ def submit_assessment(
     student: CurrentStudent,
     db: DatabaseSession,
 ) -> AssessmentResult:
-    attempt = db.scalar(
-        select(AssessmentAttempt)
-        .where(
-            AssessmentAttempt.id == attempt_id,
-            AssessmentAttempt.student_id == student.id,
-        )
-        .options(
-            selectinload(AssessmentAttempt.assessment)
-            .selectinload(Assessment.questions)
-            .selectinload(Question.topic)
-        )
-    )
-    if attempt is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Assessment attempt not found")
-    if attempt.completed_at is not None:
+    student_id = student.id
+    # Authentication performed a read in this request's session. End that read
+    # transaction before acquiring the write reservation, avoiding stale SQLite
+    # read snapshots. This route owns the entire following transaction.
+    db.rollback()
+    try:
+        with db.begin():
+            # First database operation is a write, before reading completion.
+            # SQLite serializes writers across connections/processes. A waiting
+            # duplicate reads the committed result after the winner finishes.
+            # Raw SQL avoids updating timestamps on an identical retry.
+            db.execute(text(
+                "UPDATE assessment_attempts SET id = id "
+                "WHERE id = :attempt_id AND student_id = :student_id"
+            ), {"attempt_id": attempt_id, "student_id": student_id})
+            attempt = _owned_attempt(db, attempt_id, student_id)
+            if attempt.completed_at is not None:
+                incoming = {
+                    answer.question_id: (normalise_answer(answer.selected_answer), answer.time_taken_seconds)
+                    for answer in payload.answers
+                }
+                persisted = {
+                    answer.question_id: (normalise_answer(answer.answer_text), answer.time_taken_seconds)
+                    for answer in attempt.answers
+                }
+                if incoming != persisted:
+                    raise HTTPException(status_code=409, detail="Completed attempt has a different submission")
+                return _completed_result(attempt)
+
+            questions = {question.id: question for question in attempt.assessment.questions}
+            if not questions:
+                raise HTTPException(status_code=409, detail="Assessment has no questions; contact support")
+            if any(answer.question_id not in questions for answer in payload.answers):
+                raise HTTPException(status_code=422, detail="Submission contains a question outside this assessment")
+            now = datetime.now(timezone.utc)
+            correct_count = 0
+            for answer in payload.answers:
+                question = questions[answer.question_id]
+                correct = answer_is_correct(answer.selected_answer, question.correct_answer)
+                correct_count += int(correct)
+                attempt.answers.append(StudentAnswer(
+                    student_id=student_id, question_id=question.id,
+                    answer_text=answer.selected_answer, is_correct=correct,
+                    time_taken_seconds=answer.time_taken_seconds, answered_at=now,
+                ))
+            attempt.score = round(correct_count / len(questions) * 100, 2)
+            attempt.completed_at = now
+            # Session autoflush is disabled. Adaptive queries must see the new
+            # answers/completion before collecting evidence.
+            db.flush()
+            is_practice = complete_practice(db, attempt)
+            db.flush()
+            if is_practice:
+                recalculate_student_mastery(db, student_id, commit=False, create_learning_path=False)
+            else:
+                recalculate_student_mastery(db, student_id, commit=False)
+            result = _completed_result(attempt)
+        return result
+    except HTTPException:
+        raise
+    except Exception:
+        # Includes lock timeouts and adaptive failures; the context rolls back.
+        # Do not return/log SQL parameters, student data, or internal exceptions.
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Assessment attempt has already been submitted",
-        )
-
-    questions_by_id = {question.id: question for question in attempt.assessment.questions}
-    submitted_by_id = {answer.question_id: answer for answer in payload.answers}
-    unknown_question_ids = set(submitted_by_id) - set(questions_by_id)
-    if unknown_question_ids:
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail="Submission contains a question outside this assessment",
-        )
-
-    now = datetime.now(timezone.utc)
-    answer_results: list[AnswerResult] = []
-    submitted_summary: dict[int, tuple[bool, int]] = {}
-    correct_count = 0
-    for question_id, submitted_answer in submitted_by_id.items():
-        question = questions_by_id[question_id]
-        is_correct = answer_is_correct(
-            submitted_answer.selected_answer,
-            question.correct_answer,
-        )
-        correct_count += int(is_correct)
-        submitted_summary[question_id] = (
-            is_correct,
-            submitted_answer.time_taken_seconds,
-        )
-        db.add(
-            StudentAnswer(
-                attempt_id=attempt.id,
-                student_id=student.id,
-                question_id=question_id,
-                answer_text=submitted_answer.selected_answer,
-                is_correct=is_correct,
-                time_taken_seconds=submitted_answer.time_taken_seconds,
-                answered_at=now,
-            )
-        )
-        answer_results.append(
-            AnswerResult(
-                question_id=question_id,
-                selected_answer=submitted_answer.selected_answer,
-                correct_answer=question.correct_answer,
-                explanation=question.explanation,
-                is_correct=is_correct,
-                time_taken_seconds=submitted_answer.time_taken_seconds,
-            )
-        )
-
-    total_questions = len(questions_by_id)
-    attempt.score = round(correct_count / total_questions * 100, 2)
-    attempt.completed_at = now
-    db.commit()
-
-    result = AssessmentResult(
-        attempt_id=attempt.id,
-        assessment_id=attempt.assessment_id,
-        score=attempt.score,
-        total_questions=total_questions,
-        answered_questions=len(submitted_by_id),
-        completed_at=now,
-        answers=answer_results,
-        topic_performance=build_topic_performance(
-            attempt.assessment.questions,
-            submitted_summary,
-        ),
-    )
-    recalculate_student_mastery(db, student.id)
-    return result
+            status_code=503,
+            detail="Submission could not be confirmed. Check the saved result, then retry if the attempt is incomplete.",
+        ) from None

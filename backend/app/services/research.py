@@ -322,7 +322,6 @@ def student_analytics(db: Session, student_id: int) -> StudentAnalyticsRead:
     for attempt in attempts:
         total = len(attempt.assessment.questions)
         answered = len(attempt.answers)
-        times = [answer.time_taken_seconds for answer in attempt.answers]
         if attempt.score is not None and attempt.assessment_phase == "pre":
             pre_scores.append(attempt.score)
         if attempt.score is not None and attempt.assessment_phase == "post":
@@ -337,7 +336,8 @@ def student_analytics(db: Session, student_id: int) -> StudentAnalyticsRead:
                 answered_questions=answered,
                 total_questions=total,
                 completion_rate=round(answered / total * 100, 2) if total else None,
-                average_time_taken_seconds=round(mean(times), 2) if times else None,
+                # Stored client values have no trustworthy per-question provenance.
+                average_time_taken_seconds=None,
                 completed_at=attempt.completed_at,
             )
         )

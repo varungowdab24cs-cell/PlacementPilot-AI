@@ -1,23 +1,35 @@
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend.app.database import SessionLocal
+from backend.app.core.config import get_settings
 from backend.app.main import app
 from backend.app.models import AssessmentAttempt, Question, StudentAnswer
 
 
+CATALOG_HEADERS = {"X-Catalog-Admin-Key": "synthetic-catalog-test-key"}
+
+
+@pytest.fixture(autouse=True)
+def configure_catalog_key(monkeypatch):
+    monkeypatch.setattr(
+        get_settings(), "catalog_admin_api_key", CATALOG_HEADERS["X-Catalog-Admin-Key"]
+    )
+
+
 def create_catalog(client: TestClient) -> tuple[dict[str, object], dict[str, object]]:
     subject_response = client.post(
-        "/subjects",
+        "/subjects", headers=CATALOG_HEADERS,
         json={"name": f"Test Subject {uuid4().hex}", "description": "Test catalog"},
     )
     assert subject_response.status_code == 201
     subject = subject_response.json()
 
     topic_response = client.post(
-        "/topics",
+        "/topics", headers=CATALOG_HEADERS,
         json={"subject_id": subject["id"], "name": f"Test Topic {uuid4().hex}"},
     )
     assert topic_response.status_code == 201
@@ -31,7 +43,7 @@ def create_question(
     correct_answer: str,
 ) -> dict[str, object]:
     response = client.post(
-        "/questions",
+        "/questions", headers=CATALOG_HEADERS,
         json={
             "topic_id": topic_id,
             "prompt": prompt,
@@ -82,10 +94,10 @@ def test_question_crud_filtering_and_answer_key_protection() -> None:
         assert any(item["id"] == question["id"] for item in filtered.json())
 
         updated = client.patch(
-            f"/questions/{question['id']}",
+            f"/questions/{question['id']}", headers=CATALOG_HEADERS,
             json={"prompt": "Which updated option is correct?"},
         )
-        deleted = client.delete(f"/questions/{question['id']}")
+        deleted = client.delete(f"/questions/{question['id']}", headers=CATALOG_HEADERS)
 
     assert updated.status_code == 200
     assert updated.json()["prompt"] == "Which updated option is correct?"
