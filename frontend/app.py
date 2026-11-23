@@ -9,7 +9,7 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from frontend.components.layout import apply_theme, run_page
-from frontend.pages import (
+from frontend.app_pages import (
     analytics,
     assessment,
     dashboard,
@@ -30,93 +30,57 @@ st.set_page_config(
 apply_theme()
 
 
-def _safe_page(renderer):
-    def render_page() -> None:
-        run_page(renderer)
+from frontend.services.auth_state import logout, safe_destination
 
+
+def _guarded(page_id, renderer):
+    def render_page():
+        st.session_state.current_page = page_id
+        if not st.session_state.get('access_token'):
+            st.session_state.pending_destination = page_id
+            run_page(login.render)
+            return
+        run_page(renderer)
     return render_page
 
 
-if "access_token" not in st.session_state:
-    navigation = st.navigation(
-        [
-            st.Page(
-                _safe_page(login.render),
-                title="Sign in",
-                icon=":material/login:",
-                url_path="sign-in",
-            )
-        ],
-        position="hidden",
-    )
-    navigation.run()
-else:
+routes = [
+    ('dashboard', 'Dashboard', dashboard.render, 'dashboard'),
+    ('benchmark-assessment', 'Benchmark Assessment', assessment.render, 'assignment'),
+    ('learning-path', 'My Learning Path', learning_path.render, 'route'),
+    ('dsa-practice', 'DSA Practice', dsa_practice.render, 'code'),
+    ('ai-tutor', 'AI Placement Tutor', tutor.render, 'forum'),
+    ('analytics', 'My Analytics', analytics.render, 'analytics'),
+    ('profile', 'Student Profile', profile.render, 'person'),
+    ('settings', 'Settings', settings.render, 'settings'),
+]
+pages = {page_id: st.Page(_guarded(page_id, renderer), title=title,
+                        icon=f':material/{icon}:', url_path=page_id, default=page_id=='dashboard')
+         for page_id, title, renderer, icon in routes}
+sign_in_page = st.Page(login.render, title='Sign in', url_path='sign-in')
+authenticated = bool(st.session_state.get('access_token'))
+# Keep known paths registered even when logged out; the renderer gates data.
+navigation = st.navigation([*pages.values(), sign_in_page], position='sidebar' if authenticated else 'hidden')
+st.session_state.assessment_page = pages['benchmark-assessment']
+st.session_state.learning_path_page = pages['learning-path']
+if st.session_state.pop('logout_redirect', False):
+    st.switch_page(sign_in_page)
+if authenticated:
     with st.sidebar:
         st.markdown(
-            '<div class="brand-lockup">'
-            '<div class="brand-mark">PP</div>'
+            '<div class="brand-lockup"><div class="brand-mark">PP</div>'
             '<div><div class="brand-name">PlacementPilot</div>'
             '<div class="brand-caption">adaptive preparation</div></div></div>',
             unsafe_allow_html=True,
         )
-        st.caption("Workspace")
-    navigation = st.navigation(
-        [
-            st.Page(
-                _safe_page(dashboard.render),
-                title="Dashboard",
-                icon=":material/dashboard:",
-                url_path="dashboard",
-            ),
-            st.Page(
-                _safe_page(assessment.render),
-                title="Benchmark Assessment",
-                icon=":material/assignment:",
-                url_path="benchmark-assessment",
-            ),
-            st.Page(
-                _safe_page(learning_path.render),
-                title="My Learning Path",
-                icon=":material/route:",
-                url_path="learning-path",
-            ),
-            st.Page(
-                _safe_page(dsa_practice.render),
-                title="DSA Practice",
-                icon=":material/code:",
-                url_path="dsa-practice",
-            ),
-            st.Page(
-                _safe_page(tutor.render),
-                title="AI Placement Tutor",
-                icon=":material/forum:",
-                url_path="ai-tutor",
-            ),
-            st.Page(
-                _safe_page(analytics.render),
-                title="My Analytics",
-                icon=":material/analytics:",
-                url_path="analytics",
-            ),
-            st.Page(
-                _safe_page(profile.render),
-                title="Student Profile",
-                icon=":material/person:",
-                url_path="profile",
-            ),
-            st.Page(
-                _safe_page(settings.render),
-                title="Settings",
-                icon=":material/settings:",
-                url_path="settings",
-            ),
-        ],
-        position="sidebar",
-    )
-    with st.sidebar:
+        st.caption('Workspace')
         st.divider()
-        st.caption("Account")
-        if st.button("Sign out", width="stretch"):
-            st.session_state.clear()
-            st.rerun()
-    navigation.run()
+        st.caption('Account')
+        if st.button('Sign out', width='stretch'):
+            logout()
+    if 'auth_return' in st.session_state:
+        destination = safe_destination(st.session_state.pop('auth_return'))
+        st.switch_page(pages[destination])
+    if navigation == sign_in_page:
+        st.switch_page(pages['dashboard'])
+navigation.run()

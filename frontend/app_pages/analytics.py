@@ -3,6 +3,7 @@ import streamlit as st
 from frontend.components.formatting import percentage
 from frontend.components.layout import page_header
 from frontend.services.api_client import get_api_client
+from frontend.components.student_metrics import metric_context
 
 
 def render() -> None:
@@ -13,16 +14,18 @@ def render() -> None:
     page_header("My analytics", "Review the evidence behind your preparation progress.")
     columns = st.columns(4)
     values = [
-        ("Overall mastery", percentage(mastery.get("overall_score"))),
+        ("Estimated mastery", percentage(mastery.get("overall_score"))),
         ("Classified topics", str(mastery.get("classified_topics", 0))),
         ("DSA solved", str(practice.get("solved", 0))),
-        ("Practice time", f"{practice['average_solving_time_seconds']:.0f}s" if practice.get("average_solving_time_seconds") else "—"),
+        ("Observed accuracy", percentage(mastery.get("observed_accuracy"))),
     ]
     for column, (name, value) in zip(columns, values):
         with column:
             from frontend.components.layout import metric_card
 
             metric_card(name, value)
+    metric_context(mastery)
+    st.caption("Repeated scores describe observed performance; they do not prove learning improvement.")
     st.subheader("Pre-test and post-test")
     pre_post = {
         "Pre-test": research.get("pre_test_score"),
@@ -34,7 +37,8 @@ def render() -> None:
     else:
         st.info("Pre-test and post-test scores appear after experiment-tagged assessments.")
 
-    st.subheader("Assessment completion and timing")
+    st.subheader("Assessment accuracy and answer coverage")
+    st.caption("Per-question solving time is unavailable: stored legacy values have no trustworthy measurement provenance.")
     assessments = research.get("assessment_history", [])
     if assessments:
         st.dataframe(
@@ -42,13 +46,9 @@ def render() -> None:
                 {
                     "Assessment": item["assessment_title"],
                     "Phase": item.get("phase") or "Unassigned",
-                    "Score": percentage(item["score"]),
-                    "Completion": percentage(item["completion_rate"]),
-                    "Avg. question time": (
-                        f"{item['average_time_taken_seconds']:.1f}s"
-                        if item["average_time_taken_seconds"] is not None
-                        else "—"
-                    ),
+                    "Accuracy": percentage(item["score"]),
+                    "Answered / assessed": f"{item['answered_questions']} / {item['total_questions']}",
+                    "Answer coverage": percentage(item["completion_rate"]),
                 }
                 for item in assessments
             ],
@@ -59,7 +59,10 @@ def render() -> None:
         st.info("No completed assessment history is available yet.")
 
     topics = mastery.get("topics", [])
-    st.subheader("Topic progress")
+    st.subheader("Topic mastery estimates")
+    st.caption("Topic accuracy is the mean of completed attempt percentages for that topic, "
+               "including unanswered questions; it may differ from question-weighted overall accuracy. "
+               "Practice completion is the existing non-MCQ practice component, not proficiency.")
     if not topics:
         st.info("No topic evidence is available yet.")
         return
@@ -76,11 +79,11 @@ def render() -> None:
         [
             {
                 "Topic": topic["topic_name"],
-                "Mastery": percentage(topic["mastery_score"]),
-                "Accuracy": percentage(topic["accuracy"]),
+                "Estimated mastery": percentage(topic["mastery_score"]),
+                "Mean attempt accuracy": percentage(topic["accuracy"]),
                 "Consistency": percentage(topic["consistency"]),
                 "Practice completion": percentage(topic["practice_completion"]),
-                "Evidence": topic["assessment_count"],
+                "Completed topic attempts": topic["assessment_count"],
             }
             for topic in topics
         ],
@@ -88,12 +91,12 @@ def render() -> None:
         hide_index=True,
     )
     timeline = research.get("topic_mastery_history", [])
-    st.subheader("Mastery changes over time")
+    st.subheader("Mastery estimates over time")
     observed_timeline = [
         {
             "Recorded": item["recorded_at"],
             "Topic": item["topic_name"],
-            "Mastery": item["score"],
+            "Estimated mastery": item["score"],
         }
         for item in timeline
         if item["score"] is not None

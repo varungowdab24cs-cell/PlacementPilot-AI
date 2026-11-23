@@ -17,5 +17,5 @@ def render() -> None:
     st.subheader("Session")
     st.write("Your access token is kept in Streamlit session state for this browser session.")
     if st.button("Sign out", type="secondary"):
-        st.session_state.clear()
-        st.rerun()
+        from frontend.services.auth_state import logout
+        logout()

@@ -1,9 +1,14 @@
 import streamlit as st
 
 from frontend.services.api_client import ApiClient, ApiError
+from frontend.services.auth_state import signed_in
 
 
 def render() -> None:
+    if st.session_state.get('auth_notice'):
+        st.info(st.session_state.auth_notice)
+    if st.session_state.get('pending_destination'):
+        st.info('Sign in to continue to your requested page. Authentication is not retained after a browser reload.')
     st.markdown(
         '<div class="hero"><h1>PlacementPilot AI</h1>'
         "<p>Your structured, adaptive placement preparation workspace.</p></div>",
@@ -22,9 +27,7 @@ def render() -> None:
                     "/auth/login",
                     json={"email": email, "password": password},
                 )
-                st.session_state.access_token = result["access_token"]
-                st.session_state.page = "Dashboard"
-                st.rerun()
+                signed_in(result["access_token"])
             except ApiError as exc:
                 st.error(exc.detail)
 

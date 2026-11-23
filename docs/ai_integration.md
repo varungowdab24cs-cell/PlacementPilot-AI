@@ -40,3 +40,22 @@ when deploying multiple API workers. Context selection is intentionally
 bounded and uses stored mastery/recommendation rows; it is not a general
 knowledge-base retrieval system. AI output is tutoring guidance, not an
 assessment result.
+
+## Tutor page and send recovery
+
+Conversation history, New conversation, mode selection and the draft composer
+are in the main content area. New conversation opens a local draft; the API
+conversation is created only on the first explicit Send message. Suggested
+prompts fill the draft without sending. Drafts are isolated by conversation
+within the current authenticated session and cleared by logout/session expiry.
+They do not survive loss of the browser session.
+
+The frontend never automatically repeats a conversation-creation or message POST.
+Known configuration, provider, invalid-provider-output and rate-limit errors
+roll back message persistence; the page preserves the draft for a later explicit
+send. Timeouts, unreadable responses and unknown failures are uncertain: send
+is paused while Refresh history checks for a newly saved user/assistant pair.
+A matching saved pair resolves the uncertainty without another POST. Otherwise
+the draft remains paused; there is no idempotency key or reliable negative
+delivery confirmation. A lost conversation-creation response may leave an empty
+conversation visible in history; it is not automatically created again.

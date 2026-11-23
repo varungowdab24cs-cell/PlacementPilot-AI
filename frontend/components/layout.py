@@ -205,8 +205,7 @@ def run_page(render: Callable[[], None]) -> None:
     try:
         render()
     except SessionExpired as exc:
-        st.session_state.clear()
-        st.warning(exc.detail)
-        st.rerun()
+        from frontend.services.auth_state import expire_session
+        expire_session()
     except ApiError as exc:
         st.error(exc.detail)

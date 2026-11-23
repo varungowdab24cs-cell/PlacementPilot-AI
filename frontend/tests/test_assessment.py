@@ -1,4 +1,4 @@
-from frontend.pages.assessment import _question_count
+from frontend.app_pages.assessment import _question_count
 
 
 def test_question_count_for_no_available_questions() -> None:

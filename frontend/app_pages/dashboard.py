@@ -3,6 +3,7 @@ import streamlit as st
 from frontend.components.formatting import label, percentage
 from frontend.components.layout import metric_card, page_header
 from frontend.services.api_client import get_api_client
+from frontend.components.student_metrics import metric_context
 
 
 def render() -> None:
@@ -19,17 +20,19 @@ def render() -> None:
     page_header("Good to see you", f"Welcome back, {profile['full_name']}. Keep your preparation moving.")
     columns = st.columns(4)
     with columns[0]:
-        metric_card("Overall mastery", percentage(mastery.get("overall_score")), "Across classified topics")
+        metric_card("Estimated mastery", percentage(mastery.get("overall_score")), "Classified topics only")
     with columns[1]:
-        metric_card("Topics tracked", str(mastery.get("total_topics", 0)), "Evidence in your profile")
+        metric_card("Observed accuracy", percentage(mastery.get("observed_accuracy")), "Includes unanswered questions")
     with columns[2]:
         metric_card("Weak topics", str(len(weak_topics)), "Prioritize these next")
     with columns[3]:
         metric_card("Recommended activities", str(len(recommendations)), "Deterministic adaptive plan")
 
+    metric_context(mastery)
+
     left, right = st.columns([1.45, 1])
     with left:
-        st.subheader("Subject-wise mastery")
+        st.subheader("Topic mastery estimates by subject")
         topic_to_subject = {topic["id"]: topic["subject_id"] for topic in topics}
         subject_names = {subject["id"]: subject["name"] for subject in subjects}
         rows = []
@@ -38,7 +41,7 @@ def render() -> None:
                 {
                     "Subject": subject_names.get(topic_to_subject.get(topic["topic_id"]), "Other"),
                     "Topic": topic["topic_name"],
-                    "Mastery": topic["mastery_score"],
+                    "Estimated mastery": percentage(topic["mastery_score"]),
                     "Level": topic["mastery_level"],
                 }
             )
@@ -81,7 +84,7 @@ def render() -> None:
             [
                 {
                     "Assessment": item["assessment_title"],
-                    "Score": percentage(item["score"]),
+                    "Accuracy": percentage(item["score"]),
                     "Answered": item["answered_questions"],
                 }
                 for item in assessment_history[:5]
