@@ -60,6 +60,8 @@ def create_demo_database(destination):
                     question = Question(topic_id=topics[subject,topic].id, question_type='mcq', is_sample=True, **values)
                     session.add(question); session.flush()
                     connection.exec_driver_sql('INSERT INTO demo_dataset_manifest VALUES (?, ?)', (row['dataset_id'], question.id))
+            from scripts.topic_learning_resources import load_resources
+            load_resources(connection, apply=True)
             connection.commit()
     finally:
         engine.dispose()
@@ -78,7 +80,7 @@ def main():
         path = create_demo_database(args.destination)
     except Exception:
         parser.exit(1, 'Demo creation failed. Check the absolute destination and choose a new file; existing files are never replaced.\n')
-    print(f'Created {path}: 72 questions, 6 topics, no student history.')
+    print(f'Created {path}: 72 questions, 6 topics, 12 learning links, no student history.')
 
 
 if __name__ == '__main__':

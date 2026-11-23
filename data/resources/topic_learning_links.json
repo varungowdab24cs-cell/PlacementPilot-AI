@@ -1,0 +1,134 @@
+[
+  {
+    "dataset_id": "learn-loops-1",
+    "subject": "Python Programming",
+    "topic": "Loops",
+    "title": "For loops and range",
+    "provider": "Python documentation",
+    "url": "https://docs.python.org/3.12/tutorial/controlflow.html#for-statements",
+    "description": "Follow sequence iteration, range, break, continue, and loop else in Python 3.12.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-loops-2",
+    "subject": "Python Programming",
+    "topic": "Loops",
+    "title": "While statement reference",
+    "provider": "Python documentation",
+    "url": "https://docs.python.org/3.12/reference/compound_stmts.html#the-while-statement",
+    "description": "Check the exact condition, termination, and else rules for Python 3.12 while loops.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-functions-1",
+    "subject": "Python Programming",
+    "topic": "Functions",
+    "title": "Defining functions",
+    "provider": "Python documentation",
+    "url": "https://docs.python.org/3.12/tutorial/controlflow.html#defining-functions",
+    "description": "Learn function definitions, local variables, calls, and return values in Python 3.12.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-functions-2",
+    "subject": "Python Programming",
+    "topic": "Functions",
+    "title": "Function arguments",
+    "provider": "Python documentation",
+    "url": "https://docs.python.org/3.12/tutorial/controlflow.html#more-on-defining-functions",
+    "description": "Review default arguments, keyword arguments, and parameter conventions in Python 3.12.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-arrays-1",
+    "subject": "Data Structures",
+    "topic": "Arrays",
+    "title": "Array concepts and operations",
+    "provider": "GeeksforGeeks",
+    "url": "https://www.geeksforgeeks.org/dsa/array-data-structure-guide/",
+    "description": "Review indexed access, contiguous storage, and array operations; distinguish values from references across languages.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-arrays-2",
+    "subject": "Data Structures",
+    "topic": "Arrays",
+    "title": "Typed numeric arrays in Python",
+    "provider": "Python documentation",
+    "url": "https://docs.python.org/3.12/library/array.html",
+    "description": "Explore typed numeric arrays and their operations in Python 3.12; this is a specific implementation, not the same as a general Python list.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-stacks-1",
+    "subject": "Data Structures",
+    "topic": "Stacks",
+    "title": "Using lists as stacks",
+    "provider": "Python documentation",
+    "url": "https://docs.python.org/3.12/tutorial/datastructures.html#using-lists-as-stacks",
+    "description": "Trace last-in-first-out behavior with append and pop in Python 3.12.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-stacks-2",
+    "subject": "Data Structures",
+    "topic": "Stacks",
+    "title": "Deque operations",
+    "provider": "Python documentation",
+    "url": "https://docs.python.org/3.12/library/collections.html#collections.deque",
+    "description": "Compare a double-ended container with a stack and use append and pop at the same end in Python 3.12.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-percentages-1",
+    "subject": "Quantitative Aptitude",
+    "topic": "Percentages",
+    "title": "Percent basics",
+    "provider": "Math is Fun",
+    "url": "https://www.mathsisfun.com/percentage.html",
+    "description": "Connect percentages to fractions and decimals, then calculate a percentage of a quantity.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-percentages-2",
+    "subject": "Quantitative Aptitude",
+    "topic": "Percentages",
+    "title": "Percentage change",
+    "provider": "Math is Fun",
+    "url": "https://www.mathsisfun.com/numbers/percentage-change.html",
+    "description": "Calculate increases and decreases using the original value as the denominator.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-ratios-1",
+    "subject": "Quantitative Aptitude",
+    "topic": "Ratios",
+    "title": "Ratio basics",
+    "provider": "Math is Fun",
+    "url": "https://www.mathsisfun.com/numbers/ratio.html",
+    "description": "Compare quantities, scale equivalent ratios, and distinguish part-to-part from part-to-whole ratios.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  },
+  {
+    "dataset_id": "learn-ratios-2",
+    "subject": "Quantitative Aptitude",
+    "topic": "Ratios",
+    "title": "Proportions",
+    "provider": "Math is Fun",
+    "url": "https://www.mathsisfun.com/algebra/proportions.html",
+    "description": "Use equal ratios to solve missing quantities and recognize proportional relationships.",
+    "resource_type": "learning_link",
+    "verified_on": "2026-11-23"
+  }
+]

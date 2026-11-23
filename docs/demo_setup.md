@@ -82,12 +82,14 @@ names and contains no invented or externally verified URLs:
 | Quantitative Aptitude / Percentages | Identify the denominator, apply successive multipliers, and solve mixture changes using conserved non-water volume. |
 | Quantitative Aptitude / Ratios | Reduce ratios, equalize shared terms, convert total parts to quantities and invert time ratios to obtain rates. |
 
-The Resource model supports descriptions and optional URLs, but adaptive
-resource activities currently lack executable local-content destinations.
-Therefore these notes are mapped here, not seeded as misleading clickable
-resources. The demo has MCQ coverage for every topic and uses the existing
-practice fallback. This task does not integrate resources or repair path-item
-completion. DSA external links and AI are outside this bounded dataset.
+New demo creation also loads twelve curated external learning links (two per
+topic) from `data/resources/topic_learning_links.json`. Learning Path shows these
+beside MCQ activities; opening a link records no completion or mastery evidence.
+The `learning_link` resource type is excluded from adaptive activity selection,
+so these links do not replace executable MCQ practice. See
+[topic_learning_links.md](topic_learning_links.md) for verification dates, safe
+loading into an existing catalog, API behavior, and rehearsal steps. Local notes
+remain documentation only. External coding problems and AI are separate features.
 
 Stable dataset IDs are persisted in `demo_dataset_manifest`, a server-side
 mapping to question IDs, and are not added to student responses.

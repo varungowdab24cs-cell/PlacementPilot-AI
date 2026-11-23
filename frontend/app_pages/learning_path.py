@@ -1,6 +1,7 @@
 import streamlit as st
 from pydantic import ValidationError
 from backend.app.schemas.assessment import AssessmentAttemptRead
+from backend.app.schemas.learning_resource import LearningResourceRead
 
 from frontend.components.formatting import percentage
 from frontend.components.layout import page_header
@@ -38,6 +39,7 @@ def render() -> None:
     if unfinished:
         st.info(f"{len(unfinished)} unfinished practice activity(s). Listed first so you can resume the same saved attempt.")
     ordered = unfinished + [item for item in path['items'] if item not in unfinished]
+    resource_cache = {}  # Request-local: never reuse student data across sessions.
     for item in ordered:
         status = "✅" if item["status"] == "completed" else "○"
         with st.container(border=True):
@@ -46,6 +48,7 @@ def render() -> None:
                 f"{item['topic_name']} · {item['activity_type']} · {item['difficulty']}"
             )
             st.write(item["rationale"])
+            _render_learning_links(api, item, resource_cache)
             state = item.get('practice_state', 'not_started')
             attempt_id = item.get('attempt_id')
             current = st.session_state.get('assessment_attempt_id')
@@ -93,3 +96,37 @@ def render() -> None:
                                              navigate=st.session_state.get('assessment_page'))
             else:
                 st.caption('Completed activity. No linked MCQ result is available for this historical item.')
+
+
+def _render_learning_links(api, item, cache):
+    topic_id = item.get('topic_id')
+    if not topic_id:
+        return  # Older path responses do not identify a topic safely.
+    st.write('Learn this topic')
+    if topic_id not in cache:
+        try:
+            response = api.get(f'/topics/{topic_id}/resources')
+            if not isinstance(response, list):
+                raise ValueError('Expected resource list')
+            links = [LearningResourceRead.model_validate(row) for row in response]
+            if any(link.topic_id != topic_id for link in links):
+                raise ValueError('Mismatched resource topic')
+            cache[topic_id] = links
+        except SessionExpired:
+            raise
+        except ApiError as exc:
+            cache[topic_id] = ('This topic is no longer available.' if exc.status_code == 404 else
+                               'Learning links could not be loaded. Reload to try again; practice controls remain available.')
+        except (ValidationError, ValueError, TypeError):
+            cache[topic_id] = 'Learning links returned invalid data. Reload to try again; practice controls remain available.'
+    links = cache[topic_id]
+    if isinstance(links, str):
+        st.warning(links)
+    elif not links:
+        st.caption('No curated learning links for this topic yet.')
+    else:
+        st.caption('External explanations open in a new tab. Reading is not tracked and does not complete practice.')
+        for link in links:
+            st.text(f'{link.title} · {link.provider}')
+            st.text(link.description)
+            st.link_button('Open explanation', str(link.url), key=f"learn_{item['id']}_{link.id}")

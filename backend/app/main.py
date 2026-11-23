@@ -14,6 +14,7 @@ from backend.app.routers.catalog import router as catalog_router
 from backend.app.routers.chat import router as chat_router
 from backend.app.routers.external_problems import router as external_problems_router
 from backend.app.routers.research import router as research_router
+from backend.app.routers.learning_resources import router as learning_resources_router
 from backend.app.routers.health import router as health_router
 from backend.app.routers.questions import router as questions_router
 from backend.app.routers.students import router as students_router
@@ -36,6 +37,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 app.include_router(health_router)
+app.include_router(learning_resources_router)
 app.include_router(auth_router)
 app.include_router(catalog_router)
 app.include_router(questions_router)

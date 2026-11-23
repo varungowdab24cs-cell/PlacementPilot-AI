@@ -67,6 +67,8 @@ def _migrate_existing_student_table() -> None:
             "description": "TEXT",
         },
         "resources": {
+            "provider": "VARCHAR(100)",
+            "verified_on": "VARCHAR(10)",
             "platform": "VARCHAR(30)",
             "difficulty": "VARCHAR(20)",
             "official_url": "VARCHAR(500)",
