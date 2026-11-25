@@ -174,7 +174,7 @@ def recalculate_student_mastery(
     resource_titles: dict[int, str] = {}
     for resource in db.scalars(
         select(Resource)
-        .where(Resource.topic_id.is_not(None), Resource.resource_type != "learning_link")
+        .where(Resource.topic_id.is_not(None), Resource.resource_type.notin_(("learning_link", "external_problem")))
         .order_by(Resource.id)
     ).all():
         if resource.topic_id is not None and resource.topic_id not in resource_titles:

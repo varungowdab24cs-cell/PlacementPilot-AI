@@ -9,6 +9,8 @@ from backend.app.core.dependencies import get_current_student
 from backend.app.database import get_db
 from backend.app.models import PracticeRecord, Resource, Student
 from backend.app.schemas.external import (
+    ExternalPlatform,
+    ProblemDifficulty,
     ExternalPracticeStatsRead,
     ExternalProblemAttemptCreate,
     ExternalProblemAttemptRead,
@@ -34,6 +36,11 @@ def _read_problem(resource: Resource) -> ExternalProblemRead:
             detail="External problem metadata is incomplete",
         )
     return ExternalProblemRead(
+        subject_id=resource.topic.subject_id,
+        subject_name=resource.topic.subject.name,
+        verified_on=resource.verified_on,
+        **{key: value for key, value in (resource.coding_metadata or {}).items()
+           if key in ('dataset_id', 'difficulty_source', 'platform_difficulty', 'verification_status')},
         id=resource.id,
         title=resource.title,
         platform=resource.platform,
@@ -50,9 +57,9 @@ def _read_problem(resource: Resource) -> ExternalProblemRead:
 @router.get("/problems", response_model=list[ExternalProblemRead])
 def list_external_problems(
     db: DatabaseSession,
-    platform: Optional[str] = Query(default=None),
+    platform: Optional[ExternalPlatform] = Query(default=None),
     topic_id: Optional[int] = Query(default=None, gt=0),
-    difficulty: Optional[str] = Query(default=None),
+    difficulty: Optional[ProblemDifficulty] = Query(default=None),
 ) -> list[ExternalProblemRead]:
     resources = db.scalars(
         external_problem_query(
@@ -68,9 +75,9 @@ def list_external_problems(
 def get_recommended_problems(
     student: CurrentStudent,
     db: DatabaseSession,
-    platform: Optional[str] = Query(default=None),
+    platform: Optional[ExternalPlatform] = Query(default=None),
     topic_id: Optional[int] = Query(default=None, gt=0),
-    difficulty: Optional[str] = Query(default=None),
+    difficulty: Optional[ProblemDifficulty] = Query(default=None),
     limit: int = Query(default=10, ge=1, le=50),
 ) -> list[ExternalProblemRead]:
     resources = recommend_external_problems(
@@ -81,7 +88,12 @@ def get_recommended_problems(
         difficulty=difficulty,
         limit=limit,
     )
-    return [_read_problem(resource) for resource in resources]
+    return [_read_problem(item.resource).model_copy(update={
+        'recommendation_reason': item.reason,
+        'preferred_difficulty': item.preferred_difficulty,
+        'coverage_fallback': item.coverage_fallback,
+        'self_reported_solved': item.self_reported_solved,
+    }) for item in resources]
 
 
 @router.get("/problems/{resource_id}", response_model=ExternalProblemRead)

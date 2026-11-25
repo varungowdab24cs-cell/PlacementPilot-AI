@@ -1,9 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Literal, Optional
 
 from pydantic import AnyHttpUrl, BaseModel, Field
 
-ExternalPlatform = Literal["leetcode", "codeforces"]
+ExternalPlatform = Literal["leetcode", "codeforces", "codechef"]
 ProblemDifficulty = Literal["easy", "medium", "hard"]
 ProblemOutcome = Literal["attempted", "solved", "need_help", "skipped"]
 
@@ -19,6 +19,17 @@ class ExternalProblemRead(BaseModel):
     description: Optional[str]
     prerequisite_topic_ids: list[int]
     recommended_company_categories: list[str]
+    subject_id: int
+    subject_name: str
+    dataset_id: str | None = None
+    difficulty_source: Literal['platform_label', 'editorial', 'legacy_unspecified'] = 'legacy_unspecified'
+    platform_difficulty: str | None = None
+    verified_on: date | None = None
+    verification_status: str | None = None
+    recommendation_reason: str | None = None
+    preferred_difficulty: ProblemDifficulty | None = None
+    coverage_fallback: bool = False
+    self_reported_solved: bool = False
 
 
 class ExternalProblemAttemptCreate(BaseModel):

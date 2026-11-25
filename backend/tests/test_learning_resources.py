@@ -25,7 +25,7 @@ def test_dataset_and_demo_coverage(tmp_path):
     assert len({r['dataset_id'] for r in rows}) == 12
     path = create_demo_database(tmp_path / 'demo.db')
     with sqlite3.connect(path) as db:
-        coverage = db.execute('SELECT s.name,t.name,count(*) FROM resources r JOIN topics t ON t.id=r.topic_id JOIN subjects s ON s.id=t.subject_id GROUP BY s.name,t.name').fetchall()
+        coverage = db.execute("SELECT s.name,t.name,count(*) FROM resources r JOIN topics t ON t.id=r.topic_id JOIN subjects s ON s.id=t.subject_id WHERE r.resource_type='learning_link' GROUP BY s.name,t.name").fetchall()
         assert {(s, t) for s, t, _ in coverage} == {(r['subject'], r['topic']) for r in rows}
         assert all(n == 2 for _, _, n in coverage)
         assert db.execute('SELECT count(*) FROM assessment_attempts').fetchone()[0] == 0
@@ -34,7 +34,7 @@ def test_dataset_and_demo_coverage(tmp_path):
 def test_preview_apply_idempotence_and_conflict(tmp_path):
     path = create_demo_database(tmp_path / 'existing.db')
     with sqlite3.connect(path) as db:
-        db.execute('DELETE FROM resources')
+        db.execute("DELETE FROM resources WHERE resource_type='learning_link'")
     before = digest(path)
     assert load_database(path)['insert'] == 12
     assert digest(path) == before
@@ -53,7 +53,7 @@ def test_preview_apply_idempotence_and_conflict(tmp_path):
 def test_missing_mapping_is_atomic_and_no_new_destination(tmp_path):
     path = create_demo_database(tmp_path / 'existing.db')
     with sqlite3.connect(path) as db:
-        db.execute('DELETE FROM resources')
+        db.execute("DELETE FROM resources WHERE resource_type='learning_link'")
         db.execute("UPDATE topics SET name='Another topic' WHERE name='Ratios'")
     before = digest(path)
     with pytest.raises(ValueError, match='Missing or ambiguous'):
@@ -119,7 +119,10 @@ def test_safe_read_contract_auth_and_no_side_effects(demo_client):
     assert client.get('/topics/999999/resources', headers=headers).status_code == 404
     assert client.get(f'/topics/{topics[0][0]}/resources').status_code == 401
     assert client.post(f'/topics/{topics[0][0]}/resources', headers=headers, json={}).status_code == 405
-    assert client.get('/dsa/problems').json() == []
+    coding = client.get('/dsa/problems').json()
+    assert len(coding) == 12
+    assert {row['platform'] for row in coding} == {'leetcode', 'codechef'}
+    assert all(row['id'] not in {link['id'] for link in response.json()} for row in coding)
     assert digest(path) == before
 
 

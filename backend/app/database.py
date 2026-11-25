@@ -67,6 +67,7 @@ def _migrate_existing_student_table() -> None:
             "description": "TEXT",
         },
         "resources": {
+            "coding_metadata": "JSON",
             "provider": "VARCHAR(100)",
             "verified_on": "VARCHAR(10)",
             "platform": "VARCHAR(30)",

@@ -479,6 +479,7 @@ class Resource(TimestampMixin, Base):
     title: Mapped[str] = mapped_column(String(150), nullable=False)
     resource_type: Mapped[str] = mapped_column(String(30), nullable=False)
     url: Mapped[Optional[str]] = mapped_column(String(500))
+    coding_metadata: Mapped[Optional[dict]] = mapped_column(JSON)
     provider: Mapped[Optional[str]] = mapped_column(String(100))
     verified_on: Mapped[Optional[str]] = mapped_column(String(10))
     platform: Mapped[Optional[str]] = mapped_column(String(30), index=True)

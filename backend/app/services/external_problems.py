@@ -1,13 +1,14 @@
 from collections.abc import Iterable
+from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from backend.app.models import Resource, Student, TopicMastery
+from backend.app.models import PracticeRecord, Resource, Student, TopicMastery
 
 
 EXTERNAL_PROBLEM_TYPE = "external_problem"
-SUPPORTED_PLATFORMS = ("leetcode", "codeforces")
+SUPPORTED_PLATFORMS = ("leetcode", "codeforces", "codechef")
 
 
 def external_problem_query(
@@ -36,52 +37,69 @@ def external_problem_query(
     return query
 
 
+@dataclass(frozen=True)
+class ProblemRecommendation:
+    resource: Resource
+    reason: str
+    preferred_difficulty: str
+    coverage_fallback: bool
+    self_reported_solved: bool
+
+
 def recommend_external_problems(
-    db: Session,
-    student: Student,
-    *,
-    platform: str | None = None,
-    topic_id: int | None = None,
-    difficulty: str | None = None,
-    limit: int = 10,
-) -> list[Resource]:
-    resources = list(
-        db.scalars(
-            external_problem_query(
-                platform=platform,
-                topic_id=topic_id,
-                difficulty=difficulty,
-            )
-        ).all()
-    )
-    mastery = {
-        record.topic_id: record
-        for record in db.scalars(
-            select(TopicMastery).where(TopicMastery.student_id == student.id)
-        ).all()
-    }
-    preferred_categories = {
-        category.casefold() for category in (student.target_company_categories or [])
-    }
+    db: Session, student: Student, *, platform: str | None = None,
+    topic_id: int | None = None, difficulty: str | None = None, limit: int = 10,
+) -> list[ProblemRecommendation]:
+    from backend.app.services.adaptive import MasteryConfig, classify_mastery
 
-    def sort_key(resource: Resource) -> tuple[int, int, int]:
-        record = mastery.get(resource.topic_id)
-        score = (
-            record.mastery_score
-            if record is not None and record.is_sufficient and record.mastery_score is not None
-            else -1
-        )
-        category_match = bool(
-            preferred_categories
-            and preferred_categories.intersection(
-                category.casefold()
-                for category in (resource.recommended_company_categories or [])
-            )
-        )
-        return (int(score if score >= 0 else -1), 0 if category_match else 1, resource.id)
+    from backend.app.core.config import get_settings
 
-    resources.sort(key=sort_key)
-    return resources[:limit]
+    config = MasteryConfig.from_settings(get_settings())
+    resources = list(db.scalars(external_problem_query(
+        platform=platform, topic_id=topic_id, difficulty=difficulty)).all())
+    mastery = {r.topic_id: r for r in db.scalars(select(TopicMastery).where(
+        TopicMastery.student_id == student.id)).all()}
+    solved = set(db.scalars(select(PracticeRecord.resource_id).where(
+        PracticeRecord.student_id == student.id, PracticeRecord.activity_type == EXTERNAL_PROBLEM_TYPE,
+        PracticeRecord.outcome == 'solved', PracticeRecord.resource_id.is_not(None))).all())
+    categories = {v.casefold() for v in (student.target_company_categories or [])}
+    levels = {'easy': 0, 'medium': 1, 'hard': 2}
+    groups = {}
+    for resource in resources:
+        groups.setdefault(resource.topic_id, []).append(resource)
+    ranked = []
+    for topic, candidates in groups.items():
+        record = mastery.get(topic)
+        sufficient = record is not None and record.is_sufficient and record.mastery_score is not None
+        level = classify_mastery(record.mastery_score, config) if sufficient else 'Insufficient data'
+        preferred = {'Weak': 'easy', 'Developing': 'medium', 'Good': 'medium',
+                     'Strong': 'hard', 'Insufficient data': 'easy'}[level]
+        if sufficient:
+            reason = f'{level} estimated topic mastery ({record.mastery_score:g}/100); policy recommends {preferred} practice.'
+        else:
+            reason = 'Insufficient assessment evidence; easy introductory practice is a starting recommendation, not a diagnosis of weakness.'
+        chosen = difficulty or preferred
+        fallback = False
+        if difficulty:
+            reason += f' Your explicit {difficulty} difficulty filter overrides automatic selection.'
+        elif not any(r.difficulty == chosen for r in candidates):
+            available = {r.difficulty for r in candidates}
+            chosen = min(available, key=lambda value: (abs(levels[value]-levels[preferred]), levels[value]))
+            fallback = True
+            reason += f' No {preferred} problems match the current topic/platform filters; using {chosen} as a coverage fallback.'
+        for resource in candidates:
+            if resource.difficulty != chosen:
+                continue
+            was_solved = resource.id in solved
+            detail = reason
+            if was_solved:
+                detail += ' Previously self-reported solved (unverified); offered for review after unsolved matches.'
+            category_match = bool(categories.intersection(v.casefold() for v in (resource.recommended_company_categories or [])))
+            priority = {'Weak': 0, 'Developing': 1, 'Insufficient data': 2, 'Good': 3, 'Strong': 4}[level]
+            score = record.mastery_score if sufficient else 0
+            key = (was_solved, priority, score, not category_match, resource.id)
+            ranked.append((key, ProblemRecommendation(resource, detail, preferred, fallback, was_solved)))
+    return [item for _, item in sorted(ranked, key=lambda pair: pair[0])[:limit]]
 
 
 def practice_statistics(records: Iterable) -> dict[str, int | float | None]:

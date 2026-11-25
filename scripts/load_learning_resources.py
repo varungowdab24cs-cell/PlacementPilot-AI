@@ -7,7 +7,7 @@ import sqlite3
 from sqlalchemy import create_engine
 
 
-def load_database(database, *, apply=False):
+def load_database(database, *, apply=False, loader=None):
     path = Path(database).expanduser()
     if not path.is_absolute():
         raise ValueError('Use an explicit absolute database path')
@@ -22,12 +22,13 @@ def load_database(database, *, apply=False):
     previous = os.environ.get('DATABASE_URL')
     os.environ['DATABASE_URL'] = f'sqlite:///{path.as_posix()}'
     try:
-        from scripts.topic_learning_resources import load_resources
+        if loader is None:
+            from scripts.topic_learning_resources import load_resources as loader
 
         with engine.connect() as connection:
             if apply:
                 connection.exec_driver_sql('BEGIN IMMEDIATE')
-            report = load_resources(connection, apply=apply)
+            report = loader(connection, apply=apply)
             if apply:
                 connection.commit()
             return report

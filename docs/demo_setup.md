@@ -83,13 +83,16 @@ names and contains no invented or externally verified URLs:
 | Quantitative Aptitude / Ratios | Reduce ratios, equalize shared terms, convert total parts to quantities and invert time ratios to obtain rates. |
 
 New demo creation also loads twelve curated external learning links (two per
-topic) from `data/resources/topic_learning_links.json`. Learning Path shows these
+topic) from `data/resources/topic_learning_links.json`, plus twelve coding problems
+from `data/resources/curated_coding_problems.json`. Learning Path shows the learning links
 beside MCQ activities; opening a link records no completion or mastery evidence.
 The `learning_link` resource type is excluded from adaptive activity selection,
 so these links do not replace executable MCQ practice. See
 [topic_learning_links.md](topic_learning_links.md) for verification dates, safe
 loading into an existing catalog, API behavior, and rehearsal steps. Local notes
-remain documentation only. External coding problems and AI are separate features.
+remain documentation only. For coding-platform coverage, difficulty provenance, verification limitations,
+and explicit loading commands, see [external_coding_practice.md](external_coding_practice.md).
+AI remains separately configured.
 
 Stable dataset IDs are persisted in `demo_dataset_manifest`, a server-side
 mapping to question IDs, and are not added to student responses.
