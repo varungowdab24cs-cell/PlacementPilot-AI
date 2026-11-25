@@ -201,3 +201,11 @@ documented in `docs/ai_integration.md`. External DSA catalog and verification
 boundaries are documented in `docs/external_dsa_problems.md`.
 The layered system design and generated OpenAPI documentation are described in
 `docs/architecture.md`.
+
+## Optional React frontend preview
+
+The separate `frontend_web` application currently provides registration,
+sign-in, an owned dashboard, profile editing, and benchmark assessments with
+submission recovery and result review. Streamlit remains the default
+interface for preparation workflows. See [frontend_web/README.md](frontend_web/README.md)
+for installation, isolated rehearsal startup, authentication limits, and checks.
