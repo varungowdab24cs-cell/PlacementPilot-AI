@@ -1,9 +1,11 @@
+import { codingProblems, codingProblem, codingRecord, codingHistory, codingStats, type OutcomePayload } from './codingContracts';
 import { learningPath, learningLinks } from './pathContracts';
 import { assessmentDefinition, assessmentResult, ownedAttempt, startedAttempt, subjects, topics, safeQuestions, type Submission } from './assessmentContracts';
 import { loginToken, mastery, profile, recentResults, recommendations, type ProfileUpdate } from './contracts';
 
-export type Destination = '/learning-path' | '/dashboard' | '/profile' | '/assessments' | `/assessments?attempt=${number}` | `/assessments?result=${number}`;
+export type Destination = '/coding-practice' | '/learning-path' | '/dashboard' | '/profile' | '/assessments' | `/assessments?attempt=${number}` | `/assessments?result=${number}`;
 export function safeDestination(value: unknown): Destination {
+  if (value === '/coding-practice') return '/coding-practice';
   if (value === '/learning-path') return '/learning-path';
   if (value === '/profile' || value === '/assessments') return value;
   if (typeof value === 'string' && /^\/assessments\?(attempt|result)=[1-9]\d{0,14}$/.test(value)) return value as Destination;
@@ -87,7 +89,7 @@ export class StudentSession {
       try { body = await response.json(); } catch { throw new ApiError(502, 'The server returned an unreadable response.'); }
       if (!current() || controller.signal.aborted) throw cancelled();
       if (!response.ok) {
-        const message = response.status === 422 ? (path.startsWith('/assessments') ? 'The assessment request was rejected. Check the selection or refresh the safe attempt content.' : 'Please check the highlighted fields.') :
+        const message = response.status === 422 ? (path.startsWith('/dsa/') ? 'The coding request was rejected. Check your outcome and reported seconds.' : path.startsWith('/assessments') ? 'The assessment request was rejected. Check the selection or refresh the safe attempt content.' : 'Please check the highlighted fields.') :
           response.status === 409 ? (path === '/auth/register' ? 'An account with this email already exists.' :
             path.startsWith('/adaptive/learning-path') ? 'This path may be superseded, already completed, or its questions unavailable. Refresh the current learning path.' :
             path.endsWith('/result') ? 'A complete saved result is not available yet.' : 'This attempt conflicts with the request or is no longer available in its current state. Check its saved result.') :
@@ -135,5 +137,14 @@ export class StudentSession {
   learningPath(signal?: AbortSignal) { return this.request('/adaptive/learning-path', learningPath, { signal }); }
   learningLinks(topicId: number, signal: AbortSignal) { return this.request(`/topics/${topicId}/resources`, learningLinks, { signal }); }
   startPractice(itemId: number) { return this.request(`/adaptive/learning-path/items/${itemId}/start`, startedAttempt, { method: 'POST' }); }
+  codingCatalog(signal: AbortSignal) { return this.request('/dsa/problems', codingProblems, { signal }); }
+  codingProblem(id: number, signal: AbortSignal) { return this.request(`/dsa/problems/${id}`, codingProblem, { signal }); }
+  codingRecommendations(filters: { platform?: string; topic_id?: number; difficulty?: string }, signal: AbortSignal) {
+    const query=new URLSearchParams({limit:'30',...Object.fromEntries(Object.entries(filters).map(([k,v])=>[k,String(v)]))});
+    return this.request(`/dsa/problems/recommendations?${query}`, codingProblems, { signal });
+  }
+  codingHistory(signal: AbortSignal) { return this.request('/dsa/practice/history', codingHistory, { signal }); }
+  codingStats(signal: AbortSignal) { return this.request('/dsa/practice/stats', codingStats, { signal }); }
+  recordCodingOutcome(id: number, body: OutcomePayload) { return this.request(`/dsa/problems/${id}/attempts`, codingRecord, { method:'POST',body }); }
   recommendations(signal: AbortSignal) { return this.request('/adaptive/recommendations', recommendations, { signal }); }
 }

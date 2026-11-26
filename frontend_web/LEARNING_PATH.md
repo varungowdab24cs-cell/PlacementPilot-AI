@@ -138,5 +138,5 @@ states using appropriate disposable fixtures. Lost-write responses, conflicting
 retries, stale recommendations and cross-student late responses are regression
 tested with mocks, not live network fault injection in this rehearsal.
 
-Coding practice, tutor, detailed analytics and news remain outside this React
-stage. No historical records are repaired and no mastery effectiveness is claimed.
+Coding Practice is now available; see [CODING_PRACTICE.md](CODING_PRACTICE.md).
+Tutor, detailed analytics and news remain outside this React stage. No historical records are repaired and no mastery effectiveness is claimed.

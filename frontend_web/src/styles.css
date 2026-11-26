@@ -239,3 +239,17 @@ select { width: 100%; min-height: 44px; padding: 10px 12px; background: white; c
 .path-activity small { display:block; color:var(--muted); }
 .path-activity li { margin-bottom:12px; overflow-wrap:anywhere; }
 progress { width:100%; accent-color:var(--accent); margin-top:12px; }
+
+.coding-problems { display:grid; gap:20px; margin-top:20px; }
+.coding-problem { border:1px solid var(--line); border-radius:10px; padding:20px; overflow-wrap:anywhere; }
+.coding-problem > * + * { margin-top:12px; }
+.coding-problem fieldset { border:0; padding:0; min-width:0; }
+.coding-problem legend { font-weight:600; margin-bottom:12px; }
+.coding-report-fields { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:14px; }
+.coding-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+.coding-stats dd { margin:0; font-size:24px; font-weight:650; }
+.coding-history { list-style:none; padding:0; }
+.coding-history li, .coding-pending { border-top:1px solid var(--line); padding:12px 0; overflow-wrap:anywhere; }
+.coding-badge { display:block; font-size:13px; }
+.coding-warning .notice { color:#684b0c; background:#fff8e6; border-color:#e6c976; }
+@media(max-width:760px) { .coding-report-fields { grid-template-columns:1fr; } .coding-stats { grid-template-columns:1fr 1fr; } }
