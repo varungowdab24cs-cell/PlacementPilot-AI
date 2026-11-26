@@ -1,8 +1,10 @@
+import { learningPath, learningLinks } from './pathContracts';
 import { assessmentDefinition, assessmentResult, ownedAttempt, startedAttempt, subjects, topics, safeQuestions, type Submission } from './assessmentContracts';
 import { loginToken, mastery, profile, recentResults, recommendations, type ProfileUpdate } from './contracts';
 
-export type Destination = '/dashboard' | '/profile' | '/assessments' | `/assessments?attempt=${number}` | `/assessments?result=${number}`;
+export type Destination = '/learning-path' | '/dashboard' | '/profile' | '/assessments' | `/assessments?attempt=${number}` | `/assessments?result=${number}`;
 export function safeDestination(value: unknown): Destination {
+  if (value === '/learning-path') return '/learning-path';
   if (value === '/profile' || value === '/assessments') return value;
   if (typeof value === 'string' && /^\/assessments\?(attempt|result)=[1-9]\d{0,14}$/.test(value)) return value as Destination;
   return '/dashboard';
@@ -87,6 +89,7 @@ export class StudentSession {
       if (!response.ok) {
         const message = response.status === 422 ? (path.startsWith('/assessments') ? 'The assessment request was rejected. Check the selection or refresh the safe attempt content.' : 'Please check the highlighted fields.') :
           response.status === 409 ? (path === '/auth/register' ? 'An account with this email already exists.' :
+            path.startsWith('/adaptive/learning-path') ? 'This path may be superseded, already completed, or its questions unavailable. Refresh the current learning path.' :
             path.endsWith('/result') ? 'A complete saved result is not available yet.' : 'This attempt conflicts with the request or is no longer available in its current state. Check its saved result.') :
           response.status === 404 ? 'The requested content is unavailable or is not owned by this account.' :
           response.status >= 500 ? 'The service is temporarily unavailable. Please try again later.' : 'The request could not be completed.';
@@ -129,5 +132,8 @@ export class StudentSession {
   attempt(id: number) { return this.request(`/assessments/attempts/${id}`, ownedAttempt); }
   result(id: number) { return this.request(`/assessments/attempts/${id}/result`, assessmentResult); }
   submitAssessment(id: number, body: Submission) { return this.request(`/assessments/${id}/submit`, assessmentResult, { method: 'POST', body }); }
+  learningPath(signal?: AbortSignal) { return this.request('/adaptive/learning-path', learningPath, { signal }); }
+  learningLinks(topicId: number, signal: AbortSignal) { return this.request(`/topics/${topicId}/resources`, learningLinks, { signal }); }
+  startPractice(itemId: number) { return this.request(`/adaptive/learning-path/items/${itemId}/start`, startedAttempt, { method: 'POST' }); }
   recommendations(signal: AbortSignal) { return this.request('/adaptive/recommendations', recommendations, { signal }); }
 }

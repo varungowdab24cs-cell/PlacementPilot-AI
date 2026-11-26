@@ -1,0 +1,76 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ApiError } from '../api';
+import { useSession } from '../auth';
+import { useAssessments } from '../assessmentWorkspace';
+import { Card, PageTitle, Status } from '../components';
+import { useResource } from '../useResource';
+import type { LearningLink } from '../pathContracts';
+
+export function LearningPathPage() {
+  const { session } = useSession(); const { workspace, state } = useAssessments(); const navigate = useNavigate();
+  const mounted = useRef(false);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const [revision, setRevision] = useState(0);
+  const load = useCallback(async (signal: AbortSignal) => {
+    try {
+      const path = await session.learningPath(signal);
+      if (signal.aborted) throw new DOMException('Cancelled','AbortError');
+      workspace.reconcilePractice(path);
+      return path;
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        const history = await session.history(signal);
+        if (history.length) throw new ApiError(404, 'Your benchmark is saved, but no active path is available. Refresh or contact support.');
+        return null;
+      }
+      throw error;
+    }
+  }, [session, workspace]);
+  const path = useResource(load, revision + state.completionRevision);
+  // One request per unique topic per load, shared by all matching activities.
+  const loadLinks = useCallback(async (signal: AbortSignal) => {
+    const entries = await Promise.all([...new Set(path.data?.items.map(i => i.topic_id) || [])].map(async id => {
+      try {
+        const links = await session.learningLinks(id, signal);
+        if (links.some(link => link.topic_id !== id)) throw new ApiError(502, 'Resource topic did not match.');
+        return [id, { links }] as const;
+      } catch { return [id, { error:true }] as const; }
+    }));
+    return Object.fromEntries(entries) as Record<number, { links?: LearningLink[]; error?: boolean }>;
+  }, [session, path.data]);
+  const resources = useResource(loadLinks);
+  const items = [...(path.data?.items || [])].sort((a,b) => Number(b.practice_state === 'in_progress') - Number(a.practice_state === 'in_progress') || a.position-b.position);
+  return <><div className="heading-row"><PageTitle title="Your learning path" description="Learn a topic, then finish focused practice." />
+    <button className="button secondary" disabled={path.loading || state.busy} onClick={() => setRevision(v => v+1)}>Refresh path</button></div>
+    {path.loading && <Status>Loading your learning path…</Status>}
+    {path.error && <Status error>{path.error} Use Refresh path to try again.</Status>}
+    {path.data === null && <Card title="Build your first path"><p>Complete a benchmark to establish topic evidence. Your path will appear here.</p><Link className="button primary" to="/assessments">Go to assessments</Link></Card>}
+    {state.message && <Status error={state.uncertainPractice !== null}>{state.message}</Status>}
+    {state.busy && <Status>Opening your owned practice. Please wait…</Status>}
+    {path.data && <><Card title={path.data.title}><div className="heading-row"><strong>{path.data.completed_items} / {path.data.total_items} activities complete</strong><span>{path.data.progress}%</span></div>
+      <progress aria-label="Learning path completion" max={100} value={path.data.progress} />
+      <p className="help-text">Completion means finishing practice. Correctness and estimated mastery are separate.</p></Card>
+      {items.some(i => i.practice_state === 'in_progress') && <Status>Unfinished practice appears first. Resume the same attempt; drafts stay separate during internal navigation. After reload or sign-in, unsaved selections are not retained.</Status>}
+      {!items.length && <Status>No activities are available in this path. Try a benchmark or contact support.</Status>}
+      <section className="path-list" aria-label="Learning path activities">{items.map(item => {
+        const completed = item.practice_state === 'completed';
+        const res = resources.data?.[item.topic_id];
+        return <Card key={item.id} title={item.topic_name} className="path-activity"><div className="heading-row"><span>{item.difficulty} · {item.activity_type}</span><strong>{item.practice_state.replaceAll('_',' ')}</strong></div>
+          <p>{item.title}</p><details><summary>Why this activity?</summary><p>{item.rationale}</p></details>
+          <p className="help-text">{item.available_questions} matching MCQs · Activity status: {item.status}</p>
+          {item.unavailable_reason && <Status>{item.unavailable_reason}</Status>}
+          {item.activity_type !== 'practice' && <p>This activity type is not supported as MCQ practice here.</p>}
+          {(completed || (item.activity_type === 'practice' && (item.practice_state === 'in_progress' || (!item.unavailable_reason && item.available_questions > 0)))) &&
+            <button className="button primary" disabled={state.busy || state.uncertainPractice !== null || path.loading} onClick={async () => {
+              if (await workspace.practice(item) && mounted.current) navigate('/assessments');
+            }}>{completed ? 'Review result' : item.practice_state === 'in_progress' ? 'Resume practice' : 'Start practice'}</button>}
+          <details className="topic-links"><summary>Learn this topic</summary>
+            {resources.loading && <Status>Loading curated links…</Status>}
+            {(resources.error || res?.error) && <Status error>Learning links could not be loaded. Refresh the path to try again.</Status>}
+            {res?.links && (res.links.length ? <ul>{res.links.map(link => <li key={link.id}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.title} ↗</a><small>{link.provider}</small><p>{link.description}</p></li>)}</ul> : <p>No curated links for this topic yet.</p>)}
+            <p className="help-text">External content may change. Opening a link is not tracked as completion.</p>
+          </details></Card>;
+      })}</section></>}
+  </>;
+}

@@ -1,18 +1,19 @@
+import type { PathItem, LearningPath } from './pathContracts';
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ApiError, StudentSession } from './api';
 import { retainSubmission, type AssessmentResult, type StartedAttempt, type Submission } from './assessmentContracts';
 
 export interface AttemptDraft {
-  studentId: number; attempt: StartedAttempt; answers: Record<number, string>; position: number;
+  practiceItemId: number | null; studentId: number; attempt: StartedAttempt; answers: Record<number, string>; position: number;
   pending: Submission | null; blocked: boolean; message: string; result?: AssessmentResult;
 }
 interface WorkspaceState {
   drafts: Record<number, AttemptDraft>; active: number | null; view: 'setup' | 'attempt' | 'result';
-  result: AssessmentResult | null; busy: boolean; message: string; completionRevision: number;
+  resultPractice: boolean; uncertainPractice: number | null; result: AssessmentResult | null; busy: boolean; message: string; completionRevision: number;
   launch: { phase: 'idle' | 'creating' | 'starting' | 'uncertain'; assessmentId?: number; message?: string };
 }
 const initial = (): WorkspaceState => ({ drafts: {}, active: null, view: 'setup', result: null,
-  busy: false, message: '', completionRevision: 0, launch: { phase: 'idle' } });
+  resultPractice: false, uncertainPractice: null, busy: false, message: '', completionRevision: 0, launch: { phase: 'idle' } });
 
 // Scoped to one authenticated student/generation, above routed pages. Navigation
 // does not cancel a write or discard its retained payload. Session reset does.
@@ -45,13 +46,13 @@ export class AssessmentWorkspace {
   }
   select(id: number) {
     const draft = this.state.drafts[id]; if (!draft) return;
-    this.set({ active: id, view: draft.result ? 'result' : 'attempt', result: draft.result || null, message: '' });
+    this.set({ active: id, view: draft.result ? 'result' : 'attempt', result: draft.result || null, resultPractice: draft.practiceItemId !== null, message: '' });
   }
-  private remember(attempt: StartedAttempt) {
+  private remember(attempt: StartedAttempt, practiceItemId: number | null = null) {
     if (this.state.drafts[attempt.attempt_id]) { this.select(attempt.attempt_id); return; }
     this.set({ drafts: { ...this.state.drafts, [attempt.attempt_id]: { studentId: this.studentId,
-      attempt, answers: {}, position: 0, pending: null, blocked: false, message: '' } },
-      active: attempt.attempt_id, view: 'attempt', result: null });
+      attempt, practiceItemId, answers: {}, position: 0, pending: null, blocked: false, message: '' } },
+      active: attempt.attempt_id, view: 'attempt', result: null, resultPractice: practiceItemId !== null });
   }
   async start(subjectId: number, title: string, questionIds: number[]) {
     if (!this.current() || this.state.busy || this.state.launch.phase !== 'idle' || !questionIds.length) return;
@@ -74,20 +75,60 @@ export class AssessmentWorkspace {
         message: error instanceof ApiError ? error.message : 'The operation was interrupted; its delivery is uncertain.' });
     } finally { this.set({ busy: false }); }
   }
-  async resume(id: number) {
+  reconcilePractice(path: LearningPath) {
+    // A successful persisted read is required before another launch after uncertainty.
+    if (this.state.uncertainPractice !== null) this.set({ uncertainPractice: null,
+      message: 'Practice state refreshed. Use the persisted Start, Resume, or Review action.' });
+    return path;
+  }
+  async practice(item: PathItem) {
+    if (!this.current() || this.state.busy || this.state.uncertainPractice !== null) return false;
+    if (item.practice_state === 'completed' && item.result_attempt_id) {
+      await this.review(item.result_attempt_id, true); return this.current() && this.state.view === 'result';
+    }
+    if (item.activity_type !== 'practice') { this.set({ message: 'This activity is not available as MCQ practice.' }); return false; }
+    if (item.practice_state === 'in_progress' && item.attempt_id) {
+      await this.resume(item.attempt_id, item);
+      const draft = this.state.drafts[item.attempt_id];
+      if (draft && draft.practiceItemId !== item.id) { this.set({ view:'setup', message:'The attempt does not match this path item.' }); return false; }
+      return this.current() && this.state.active === item.attempt_id && Boolean((draft && draft.practiceItemId === item.id && this.state.view === 'attempt') || (this.state.view === 'result' && this.state.result?.attempt_id === item.attempt_id));
+    }
+    if (item.unavailable_reason || !item.available_questions) return false;
+    this.set({ busy:true, message:'' });
+    try {
+      const started = await this.session.startPractice(item.id);
+      const safe = await this.session.attempt(started.attempt_id);
+      if (!this.current()) return false;
+      if (safe.attempt_id !== started.attempt_id || safe.assessment_id !== started.assessment_id || safe.learning_path_item_id !== item.id ||
+          safe.questions.some(q => q.topic_id !== item.topic_id || q.difficulty !== item.difficulty) ||
+          safe.questions.map(q => q.id).join(',') !== started.questions.map(q => q.id).join(',')) throw new ApiError(409, 'Practice content does not match this path item.');
+      if (safe.status === 'completed') { this.set({resultPractice:true}); this.saved(safe.attempt_id, await this.session.result(safe.attempt_id)); }
+      else this.remember(safe, item.id);
+      return this.current();
+    } catch (error) {
+      this.set({ uncertainPractice:item.id, message: `${error instanceof ApiError ? error.message : 'Practice launch could not be confirmed.'} Refresh the learning path before another action. No automatic write retry was made.` });
+      return false;
+    } finally { this.set({ busy:false }); }
+  }
+  async resume(id: number, expected?: PathItem) {
     if (!this.current() || this.state.busy || !Number.isSafeInteger(id) || id < 1) return;
-    if (this.state.drafts[id]) { this.select(id); return; }
-    this.set({ busy: true, message: '' });
+    if (this.state.drafts[id]) {
+      const draft = this.state.drafts[id];
+      if (expected && (draft.practiceItemId !== expected.id || draft.attempt.questions.some(q => q.topic_id !== expected.topic_id || q.difficulty !== expected.difficulty))) {
+        this.set({ message:'The saved draft does not match this path item.', view:'setup' }); return;
+      }
+      this.select(id); return;
+    }
+    this.set({ busy: true, message: '', view:'setup', result:null });
     try {
       const attempt = await this.session.attempt(id);
       if (!this.current()) return;
       if (attempt.attempt_id !== id) throw new ApiError(502, 'The safe response did not match the requested attempt.');
+      if (expected && (attempt.learning_path_item_id !== expected.id || attempt.questions.some(q => q.topic_id !== expected.topic_id || q.difficulty !== expected.difficulty))) throw new ApiError(409, 'The attempt does not match this path item.');
       if (attempt.status === 'completed') {
-        const result = await this.session.result(id); this.saved(id, result);
+        const result = await this.session.result(id); this.set({ resultPractice: attempt.learning_path_item_id !== null }); this.saved(id, result);
       } else {
-        if (attempt.learning_path_item_id !== null) throw new ApiError(409,
-          'This is learning-path practice. Resume it in the existing preparation app; this screen currently supports benchmark assessments.');
-        this.remember(attempt);
+        this.remember(attempt, attempt.learning_path_item_id);
         this.patchDraft(id, { message: 'Resumed the same owned attempt. Selections from a previous browser session were not retained. Questions use current catalog content.' });
       }
     } catch (error) { this.set({ message: error instanceof ApiError ? error.message : 'The attempt could not be retrieved. No new attempt was created.' }); }
@@ -101,16 +142,25 @@ export class AssessmentWorkspace {
     this.set({ active: id, result, view: 'result', message,
       completionRevision: this.state.completionRevision + 1 });
   }
-  async review(id: number) {
+  async review(id: number, practice?: boolean) {
     if (!this.current() || this.state.busy || !Number.isSafeInteger(id) || id < 1) return;
     this.set({ busy: true, message: '', view: 'setup', result: null });
-    try { this.saved(id, await this.session.result(id)); }
+    try {
+      const draft = this.state.drafts[id];
+      const owned = practice === undefined && !draft ? await this.session.attempt(id) : null;
+      if (owned && owned.attempt_id !== id) throw new ApiError(502, 'The safe response did not match the requested result.');
+      this.set({ resultPractice: practice ?? (draft ? draft.practiceItemId !== null : Boolean(owned && owned.learning_path_item_id !== null)) });
+      this.saved(id, await this.session.result(id));
+    }
     catch (error) { this.set({ message: error instanceof ApiError ? error.message : 'The saved result could not be retrieved.' }); }
     finally { this.set({ busy: false }); }
   }
   async submit(id: number) {
     const draft = this.state.drafts[id];
     if (!this.current() || !draft || this.state.busy || draft.pending || draft.result) return;
+    if (draft.practiceItemId !== null && draft.attempt.questions.some(q => draft.answers[q.id] === undefined)) {
+      this.patchDraft(id, { message: 'Answer every practice question before submitting. Completion means finishing practice, not correctness or mastery.' }); return;
+    }
     this.patchDraft(id, { pending: retainSubmission(draft.answers), message: '', blocked: false });
     await this.send(id);
   }

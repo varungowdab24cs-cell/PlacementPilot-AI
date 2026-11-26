@@ -20,7 +20,8 @@ export function Assessments() {
   const history = useResource(historyLoad, state.completionRevision);
   const drafts = Object.values(state.drafts).filter(draft => !draft.result);
   const active = state.active !== null ? state.drafts[state.active] : undefined;
-  return <><PageTitle title="Benchmark assessments" description="Choose a question set, answer at your pace, and review your saved results." />
+  const practice = state.view === 'attempt' ? Boolean(active && active.practiceItemId !== null) : state.view === 'result' && state.resultPractice;
+  return <><PageTitle title={practice ? 'Practice' : 'Benchmark assessments'} description="Answer your question set and review saved results." />
     <details className="metric-definitions"><summary>Drafts, recovery, and selection</summary>
       <p>Answers and position stay in memory during internal navigation, separately for each student and attempt. Browser reload, logout, or session expiry loses unsaved selections and retained payloads. Keep the attempt ID to retrieve its safe questions later.</p>
       <p>Selection uses the first matching catalog questions, as in Streamlit. It is not balanced sampling or a validated diagnosis. Questions and review use current catalog content, not historical snapshots. No per-question solving time is measured or submitted.</p>
@@ -31,7 +32,7 @@ export function Assessments() {
     {mode && (!Number.isSafeInteger(requested) || requested < 1) && <Status error>That attempt identifier is invalid. Enter a positive attempt ID below.</Status>}
     {state.message && <Status error={!state.result}>{state.message}</Status>}
     {state.busy && <Status>Request in progress. Do not resend a write while its outcome is unknown.</Status>}
-    {state.view === 'result' && state.result ? <ResultReview result={state.result} another={() => { navigate('/assessments'); workspace.setup(); }} /> :
+    {state.view === 'result' && state.result ? <ResultReview practice={state.resultPractice} result={state.result} another={() => { navigate('/assessments'); workspace.setup(); }} /> :
       state.view === 'attempt' && active ? <ActiveAttempt draft={active} /> : <Setup />}
     <Card title="Saved assessment history" className="assessment-history">
       {history.loading && <Status>Loading completed attempts…</Status>}
@@ -102,13 +103,14 @@ function Setup() {
 
 function ActiveAttempt({ draft }: { draft: AttemptDraft }) {
   const { workspace, state } = useAssessments(); const navigate = useNavigate();
+  const practice = draft.practiceItemId !== null;
   const id = draft.attempt.attempt_id; const questions = draft.attempt.questions;
   const question = questions[draft.position]; const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, [id, draft.position, Boolean(draft.pending)]);
   if (draft.pending) return <Card title={`Attempt ${id} · submission recovery`} titleRef={heading}>
     <Status error>{draft.message || 'Submission is awaiting confirmation. Original answers are retained and editing is locked.'}</Status>
     <p>{draft.pending.answers.length} retained answers / {questions.length} assessed questions. No invented timing was included.</p>
-    <div className="form-actions"><button className="button primary" disabled={state.busy} onClick={() => void workspace.check(id)}>Check saved result</button>
+    <div className="form-actions">{practice && <Link className="button secondary" to="/learning-path">Return to learning path</Link>}<button className="button primary" disabled={state.busy} onClick={() => void workspace.check(id)}>Check saved result</button>
       <button className="button secondary" disabled={state.busy || draft.blocked} onClick={() => void workspace.retry(id)}>Retry identical submission</button>
       <button className="button secondary" disabled={state.busy} onClick={() => { navigate('/assessments'); workspace.setup(); }}>Back to setup (keep pending payload)</button></div>
     {draft.blocked && <p className="muted">A definitive rejection blocks further writes for this retained payload. Check the saved result or contact support; it cannot overwrite completed work.</p>}
@@ -128,20 +130,20 @@ function ActiveAttempt({ draft }: { draft: AttemptDraft }) {
     <div className="question-navigation"><button className="button secondary" disabled={state.busy || draft.position === 0} onClick={() => workspace.position(id, draft.position - 1)}>Previous question</button>
       <div className="field"><label htmlFor="question-position">Question</label><select id="question-position" value={draft.position} disabled={state.busy} onChange={e => workspace.position(id, Number(e.target.value))}>{questions.map((q,index) => <option key={q.id} value={index}>Question {index + 1} of {questions.length}</option>)}</select></div>
       <button className="button secondary" disabled={state.busy || draft.position === questions.length - 1} onClick={() => workspace.position(id, draft.position + 1)}>Next question</button></div>
-    <p className="help-text">Unanswered questions count as incorrect. Submit uses every assessed question in the denominator. Unsaved selections survive internal navigation only.</p>
-    <div className="form-actions"><button className="button primary" disabled={state.busy} onClick={() => void workspace.submit(id)}>Submit assessment</button>
+    <p className="help-text">{practice ? 'Answer every question to finish practice. Completion does not establish correctness or mastery.' : 'Unanswered questions count as incorrect. Submit uses every assessed question in the denominator.'} Unsaved selections survive internal navigation only.</p>
+    <div className="form-actions">{practice && <Link className="button secondary" to="/learning-path">Return to learning path</Link>}<button className="button primary" disabled={state.busy || (practice && questions.some(q => draft.answers[q.id] === undefined))} onClick={() => void workspace.submit(id)}>{practice ? 'Submit practice' : 'Submit assessment'}</button>
       <button className="button secondary" disabled={state.busy} onClick={() => { navigate('/assessments'); workspace.setup(); }}>Another assessment (keep this draft)</button></div>
   </Card>;
 }
 
-function ResultReview({ result, another }: { result: AssessmentResult; another: () => void }) {
+function ResultReview({ result, another, practice }: { result: AssessmentResult; another: () => void; practice: boolean }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus(); }, [result.attempt_id]);
   const correct = result.topic_performance.reduce((sum, topic) => sum + topic.correct_answers, 0);
-  return <><Card title={`Assessment result · attempt ${result.attempt_id}`} titleRef={heading}><div className="result-summary"><strong className="result-score">{result.score}%</strong><div><p>{correct} correct / {result.total_questions} assessed questions</p>
+  return <><Card title={`${practice ? 'Practice' : 'Assessment'} result · attempt ${result.attempt_id}`} titleRef={heading}><div className="result-summary"><strong className="result-score">{result.score}%</strong><div><p>{correct} correct / {result.total_questions} assessed questions</p>
     <p>{result.answered_questions} answered · {result.total_questions - result.answered_questions} unanswered</p></div></div>
     <details className="metric-definitions"><summary>About this saved result</summary><p>Score and correctness come from FastAPI. Review text, options, keys, and explanations use the current catalog, not immutable historical snapshots. A completed assessment is evidence, not proof of mastery.</p></details>
-    <div className="form-actions"><Link className="button primary" to="/dashboard">Return to dashboard</Link><button className="button secondary" onClick={another}>Start another assessment</button></div></Card>
+    <div className="form-actions">{practice && <Link className="button primary" to="/learning-path">Return to learning path</Link>}<Link className="button secondary" to="/dashboard">Return to dashboard</Link><button className="button secondary" onClick={another}>Start another assessment</button></div></Card>
     <section className="answer-review" aria-label="Complete question review">{result.answers.map((answer,index) => <Card key={answer.question_id} title={`Question ${index + 1} of ${result.total_questions} · ${answer.selected_answer === null ? 'Not answered' : answer.is_correct ? 'Correct' : 'Incorrect'}`}>
       <pre className="question-prompt">{answer.prompt}</pre><ol className="review-options">{answer.options.map((option,n) => <li key={n}><span className="literal-content">{option}</span></li>)}</ol>
       <dl className="review-details"><dt>Your answer</dt><dd className="literal-content">{answer.selected_answer === null ? 'Not answered' : answer.selected_answer}</dd><dt>Correct answer</dt><dd className="literal-content">{answer.correct_answer}</dd>

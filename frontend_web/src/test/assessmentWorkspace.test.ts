@@ -58,11 +58,12 @@ describe('assessment workspace', () => {
     expect(workspace.getSnapshot().drafts[8].message).toContain('not retained');
     await workspace.resume(8); expect(safe).toHaveBeenCalledTimes(1); expect(start).not.toHaveBeenCalled();
   });
-  it('does not silently migrate an unfinished path-practice attempt with different completion rules', async () => {
+  it('resumes path practice and enforces its all-answer completion rule', async () => {
     const workspace=setup(); vi.spyOn(session,'attempt').mockResolvedValue({...attempt,learning_path_item_id:19});
     const submit=vi.spyOn(session,'submitAssessment'); await workspace.resume(8);
-    expect(workspace.getSnapshot().drafts).toEqual({});
-    expect(workspace.getSnapshot().message).toContain('learning-path practice');
+    expect(workspace.getSnapshot().drafts[8].practiceItemId).toBe(19);
+    await workspace.submit(8);
+    expect(workspace.getSnapshot().drafts[8].message).toContain('Answer every practice question');
     expect(submit).not.toHaveBeenCalled();
   });
   it('locks an immutable payload, retries identically, and blocks duplicate submissions', async () => {

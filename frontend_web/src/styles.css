@@ -233,3 +233,9 @@ select { width: 100%; min-height: 44px; padding: 10px 12px; background: white; c
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+.path-list { display:grid; gap:16px; margin-top:20px; }
+.path-activity details { margin:12px 0; }
+.path-activity small { display:block; color:var(--muted); }
+.path-activity li { margin-bottom:12px; overflow-wrap:anywhere; }
+progress { width:100%; accent-color:var(--accent); margin-top:12px; }

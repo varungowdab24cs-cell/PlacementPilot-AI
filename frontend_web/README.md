@@ -1,4 +1,4 @@
-# React frontend — bounded first stage
+# React frontend — student workspace
 
 This optional application lives alongside Streamlit. Streamlit remains the
 default/full preparation interface. Nothing here replaces FastAPI, SQLite, JWTs,
@@ -8,9 +8,11 @@ synthetic responses exist only under `src/test`.
 
 Implemented: responsive shell, registration/sign-in, protected dashboard/profile
 routes, account menu/logout, real dashboard reads, supported profile editing, and
-benchmark assessments with submission recovery/result review. See
+benchmark assessments with submission recovery/result review, and Learning Path with
+MCQ Start/Resume/Review and curated topic links. See [LEARNING_PATH.md](LEARNING_PATH.md)
+for the current practice stage and rehearsal. See
 [ASSESSMENTS.md](ASSESSMENTS.md) for that migration and its separate rehearsal.
-Path management, coding, tutor, detailed analytics, and news are not ported. There are no links or buttons pretending these screens exist here.
+Coding practice, tutor, detailed analytics, and news are not ported. There are no links or buttons pretending these screens exist here.
 An optional, labelled new-tab link opens a separately configured legacy app.
 
 ## Toolchain and commands

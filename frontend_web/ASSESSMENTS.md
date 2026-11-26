@@ -2,8 +2,9 @@
 
 This migration adds protected `/assessments` navigation, setup, answering,
 submission recovery, complete result review, and dashboard-history reopening.
-It does not port learning-path management, coding practice, tutor, detailed
-analytics, or news. Streamlit remains working. FastAPI scoring, transactions,
+Learning Path and linked MCQ practice are now supported by the same workspace;
+see [LEARNING_PATH.md](LEARNING_PATH.md). Coding practice, tutor, detailed
+analytics, and news remain outside this stage. Streamlit remains working. FastAPI scoring, transactions,
 ownership, adaptive formulas, and idempotency were not changed.
 
 ## State and request rules
@@ -19,9 +20,8 @@ JWTs, drafts, and retained payloads use no browser persistent storage.
 Reload loses authentication and unsaved answers. A known positive attempt ID can
 retrieve owned safe questions through GET, with current catalog content and
 empty answers after session loss. Completed attempts instead retrieve the saved
-result. An unfinished linked path-practice attempt is explicitly left to the
-existing preparation app because its completion rules are outside this migration;
-it is not silently treated as an unanswered-allowed benchmark.
+result. Linked path-practice attempts now use the same answering/recovery implementation,
+with a distinct Practice label and all-questions-answered requirement.
 There is no unfinished-benchmark discovery API, and the interface does
 not claim otherwise. `/assessments?attempt=123` and `?result=123` are supported;
 only these numeric parameters on the allowlisted route survive the sign-in
