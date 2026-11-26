@@ -10,11 +10,13 @@ Implemented: responsive shell, registration/sign-in, protected dashboard/profile
 routes, account menu/logout, real dashboard reads, supported profile editing, and
 benchmark assessments with submission recovery/result review, and Learning Path with
 MCQ Start/Resume/Review, curated topic links, and Coding Practice with official
-problem links and self-reported outcomes. See [CODING_PRACTICE.md](CODING_PRACTICE.md)
+problem links and self-reported outcomes, plus AI Tutor conversation history,
+mode/composer and draft recovery. See [AI_TUTOR.md](AI_TUTOR.md) for tutoring
+contracts, failure guarantees and AI-disabled rehearsal commands. See [CODING_PRACTICE.md](CODING_PRACTICE.md)
 for coding contracts, uncertainty limits and rehearsal commands. See [LEARNING_PATH.md](LEARNING_PATH.md)
 for the current practice stage and rehearsal. See
 [ASSESSMENTS.md](ASSESSMENTS.md) for that migration and its separate rehearsal.
-Tutor, detailed analytics, and news are not ported. There are no links or buttons pretending these screens exist here.
+Detailed analytics and news are not ported. There are no links or buttons pretending these screens exist here.
 An optional, labelled new-tab link opens a separately configured legacy app.
 
 ## Toolchain and commands

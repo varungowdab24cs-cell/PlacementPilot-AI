@@ -139,4 +139,5 @@ retries, stale recommendations and cross-student late responses are regression
 tested with mocks, not live network fault injection in this rehearsal.
 
 Coding Practice is now available; see [CODING_PRACTICE.md](CODING_PRACTICE.md).
-Tutor, detailed analytics and news remain outside this React stage. No historical records are repaired and no mastery effectiveness is claimed.
+AI Tutor is available separately; see [AI_TUTOR.md](AI_TUTOR.md). Detailed analytics
+and news remain outside this React stage. No historical records are repaired and no mastery effectiveness is claimed.

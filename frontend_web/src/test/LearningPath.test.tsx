@@ -175,6 +175,7 @@ it('drops late learning-path responses after logout instead of rendering another
   vi.spyOn(s,'learningPath').mockImplementation(()=>new Promise(r=>{resolve=r;}));
   render(<MemoryRouter initialEntries={['/learning-path']}><App session={s}/></MemoryRouter>);
   await screen.findByText('Loading your learning path…');
+  await waitFor(()=>expect(typeof resolve).toBe('function'));
   await act(async()=>{s.logout();resolve(path());});
   expect(await screen.findByRole('heading',{name:'Welcome back'})).toBeVisible();
   expect(screen.queryByRole('heading',{name:'Your focused plan'})).not.toBeInTheDocument();

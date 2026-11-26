@@ -253,3 +253,22 @@ progress { width:100%; accent-color:var(--accent); margin-top:12px; }
 .coding-badge { display:block; font-size:13px; }
 .coding-warning .notice { color:#684b0c; background:#fff8e6; border-color:#e6c976; }
 @media(max-width:760px) { .coding-report-fields { grid-template-columns:1fr; } .coding-stats { grid-template-columns:1fr 1fr; } }
+
+.tutor-controls { display:flex; align-items:end; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.tutor-controls .field { flex:1 1 260px; margin:0; }
+.tutor-controls .button { flex-shrink:0; }
+.tutor-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px; align-items:start; }
+.tutor-grid > .card { min-width:0; padding:22px; }
+.tutor-messages { max-height:430px; overflow:auto; margin-top:12px; }
+.tutor-message { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:12px; }
+.tutor-message.user { background:#f5f5f4; }
+.tutor-message.assistant { border-left:3px solid var(--accent); }
+.tutor-text p { white-space:pre-wrap; overflow-wrap:anywhere; margin-top:8px; }
+.tutor-text pre { max-width:100%; overflow:auto; background:#f5f5f4; border-radius:6px; padding:12px; font-size:13px; }
+.tutor-suggestions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.tutor-suggestions .button { font-size:12px; min-height:36px; padding:7px 10px; }
+.tutor-composer textarea { min-height:130px; resize:vertical; }
+.tutor-composer .notice { margin-bottom:12px; }
+.tutor-pending { margin:12px 0; }
+.tutor-empty-hint { display:none; }
+@media(max-width:900px) { .tutor-grid { grid-template-columns:minmax(0,1fr); } .tutor-messages { max-height:220px; } .tutor-thread.tutor-empty { display:none; } .tutor-empty-hint { display:block; } }

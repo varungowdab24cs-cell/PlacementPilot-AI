@@ -1,10 +1,12 @@
+import { conversation, conversations, chatMessages, tutorReply, type TutorPayload } from './tutorContracts';
 import { codingProblems, codingProblem, codingRecord, codingHistory, codingStats, type OutcomePayload } from './codingContracts';
 import { learningPath, learningLinks } from './pathContracts';
 import { assessmentDefinition, assessmentResult, ownedAttempt, startedAttempt, subjects, topics, safeQuestions, type Submission } from './assessmentContracts';
 import { loginToken, mastery, profile, recentResults, recommendations, type ProfileUpdate } from './contracts';
 
-export type Destination = '/coding-practice' | '/learning-path' | '/dashboard' | '/profile' | '/assessments' | `/assessments?attempt=${number}` | `/assessments?result=${number}`;
+export type Destination = '/ai-tutor' | '/coding-practice' | '/learning-path' | '/dashboard' | '/profile' | '/assessments' | `/assessments?attempt=${number}` | `/assessments?result=${number}`;
 export function safeDestination(value: unknown): Destination {
+  if (value === '/ai-tutor') return '/ai-tutor';
   if (value === '/coding-practice') return '/coding-practice';
   if (value === '/learning-path') return '/learning-path';
   if (value === '/profile' || value === '/assessments') return value;
@@ -14,6 +16,14 @@ export function safeDestination(value: unknown): Destination {
 export class ApiError extends Error {
   constructor(public status: number, message: string, public fields: Record<string, string> = {}) { super(message); }
 }
+// Only these exact backend responses guarantee chat rollback; never expose raw details.
+export class TutorFailure extends ApiError {}
+const rolledBackTutorFailures:Record<string,string>={
+  '503:AI tutoring is not configured':'AI tutoring is unavailable because it is not configured. Ask the maintainer to enable it.',
+  '503:The AI tutoring provider is unavailable':'The tutoring service is unavailable or timed out. Try again later.',
+  '502:The AI provider returned an invalid response':'The tutoring service returned an invalid reply. Try again later.',
+  '429:AI request rate limit exceeded':'Too many tutoring requests. Wait before trying again.',
+};
 export const isCancelled = (error: unknown) => error instanceof DOMException && error.name === 'AbortError';
 const cancelled = () => new DOMException('Request cancelled', 'AbortError');
 const fieldNames = new Set(['full_name', 'email', 'password', 'department', 'semester',
@@ -89,6 +99,12 @@ export class StudentSession {
       try { body = await response.json(); } catch { throw new ApiError(502, 'The server returned an unreadable response.'); }
       if (!current() || controller.signal.aborted) throw cancelled();
       if (!response.ok) {
+        if (options.method==='POST' && /^\/chat\/sessions\/\d+\/messages$/.test(path)) {
+          const detail=body && typeof body==='object' && 'detail' in body && typeof body.detail==='string' ? body.detail : '';
+          const known=rolledBackTutorFailures[`${response.status}:${detail}`];
+          if (known) throw new TutorFailure(response.status,known);
+        }
+
         const message = response.status === 422 ? (path.startsWith('/dsa/') ? 'The coding request was rejected. Check your outcome and reported seconds.' : path.startsWith('/assessments') ? 'The assessment request was rejected. Check the selection or refresh the safe attempt content.' : 'Please check the highlighted fields.') :
           response.status === 409 ? (path === '/auth/register' ? 'An account with this email already exists.' :
             path.startsWith('/adaptive/learning-path') ? 'This path may be superseded, already completed, or its questions unavailable. Refresh the current learning path.' :
@@ -146,5 +162,9 @@ export class StudentSession {
   codingHistory(signal: AbortSignal) { return this.request('/dsa/practice/history', codingHistory, { signal }); }
   codingStats(signal: AbortSignal) { return this.request('/dsa/practice/stats', codingStats, { signal }); }
   recordCodingOutcome(id: number, body: OutcomePayload) { return this.request(`/dsa/problems/${id}/attempts`, codingRecord, { method:'POST',body }); }
+  conversations(signal: AbortSignal) { return this.request('/chat/sessions', conversations, { signal }); }
+  createConversation() { return this.request('/chat/sessions', conversation, { method:'POST',body:{title:'Placement tutoring'} }); }
+  tutorMessages(id: number, signal: AbortSignal) { return this.request(`/chat/sessions/${id}/messages`, v=>chatMessages(v,id), { signal }); }
+  sendTutorMessage(id: number, body: TutorPayload) { return this.request(`/chat/sessions/${id}/messages`, tutorReply, { method:'POST',body }); }
   recommendations(signal: AbortSignal) { return this.request('/adaptive/recommendations', recommendations, { signal }); }
 }

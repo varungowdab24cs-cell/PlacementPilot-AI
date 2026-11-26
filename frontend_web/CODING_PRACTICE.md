@@ -164,4 +164,5 @@ exactly one unverified `attempted` report with 120 reported seconds, and no
 assessment attempts. New backend/proxy health checks returned 200 and the latest
 Coding Practice source was confirmed served. Services are intentionally left running.
 
-Tutor, detailed analytics and Tech News are not migrated by this stage.
+AI Tutor is now available; see [AI_TUTOR.md](AI_TUTOR.md). Detailed analytics and
+Tech News remain outside this React migration stage.

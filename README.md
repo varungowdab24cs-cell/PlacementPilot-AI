@@ -208,6 +208,7 @@ The separate `frontend_web` application currently provides registration,
 sign-in, an owned dashboard, profile editing, and benchmark assessments with
 submission recovery and result review, plus Learning Path MCQ Start/Resume/Review
 and curated topic-learning links, plus Coding Practice with official problem links
-and self-reported outcomes. Streamlit remains the default
+and self-reported outcomes, plus AI Tutor conversations and draft recovery.
+Streamlit remains the default
 interface for preparation workflows. See [frontend_web/README.md](frontend_web/README.md)
 for installation, isolated rehearsal startup, authentication limits, and checks.
