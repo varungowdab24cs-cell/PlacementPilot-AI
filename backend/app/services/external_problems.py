@@ -9,6 +9,7 @@ from backend.app.models import PracticeRecord, Resource, Student, TopicMastery
 
 EXTERNAL_PROBLEM_TYPE = "external_problem"
 SUPPORTED_PLATFORMS = ("leetcode", "codeforces", "codechef")
+DISCOVERY_PLATFORMS = ("leetcode", "codechef")
 
 
 def external_problem_query(
@@ -16,13 +17,14 @@ def external_problem_query(
     platform: str | None = None,
     topic_id: int | None = None,
     difficulty: str | None = None,
+    include_retired: bool = False,
 ):
     query = (
         select(Resource)
         .where(
             Resource.resource_type == EXTERNAL_PROBLEM_TYPE,
             Resource.is_external.is_(True),
-            Resource.platform.in_(SUPPORTED_PLATFORMS),
+            Resource.platform.in_(SUPPORTED_PLATFORMS if include_retired else DISCOVERY_PLATFORMS),
             Resource.official_url.is_not(None),
         )
         .options(selectinload(Resource.topic))

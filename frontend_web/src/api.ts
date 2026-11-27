@@ -159,11 +159,11 @@ export class StudentSession {
   learningPath(signal?: AbortSignal) { return this.request('/adaptive/learning-path', learningPath, { signal }); }
   learningLinks(topicId: number, signal: AbortSignal) { return this.request(`/topics/${topicId}/resources`, learningLinks, { signal }); }
   startPractice(itemId: number) { return this.request(`/adaptive/learning-path/items/${itemId}/start`, startedAttempt, { method: 'POST' }); }
-  codingCatalog(signal: AbortSignal) { return this.request('/dsa/problems', codingProblems, { signal }); }
+  codingCatalog(signal: AbortSignal) { return this.request('/dsa/problems', v=>codingProblems(v).filter(p=>p.platform!=='codeforces'), { signal }); }
   codingProblem(id: number, signal: AbortSignal) { return this.request(`/dsa/problems/${id}`, codingProblem, { signal }); }
   codingRecommendations(filters: { platform?: string; topic_id?: number; difficulty?: string }, signal: AbortSignal) {
     const query=new URLSearchParams({limit:'30',...Object.fromEntries(Object.entries(filters).map(([k,v])=>[k,String(v)]))});
-    return this.request(`/dsa/problems/recommendations?${query}`, codingProblems, { signal });
+    return this.request(`/dsa/problems/recommendations?${query}`, v=>codingProblems(v).filter(p=>p.platform!=='codeforces'), { signal });
   }
   codingHistory(signal: AbortSignal) { return this.request('/dsa/practice/history', codingHistory, { signal }); }
   codingStats(signal: AbortSignal) { return this.request('/dsa/practice/stats', codingStats, { signal }); }

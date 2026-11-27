@@ -21,8 +21,13 @@ overrides automatic difficulty without frontend fallback. React preserves backen
 order, recommendation reasons, preferred difficulty, coverage fallback and
 previously self-reported solved-review flags. It does not reproduce ranking or
 mastery logic. Topic choices come from catalog IDs mapped to subject-qualified
-names; students do not enter numeric IDs. LeetCode, CodeChef and Codeforces remain
-supported platforms even when a particular catalog has no matching entries.
+names; students do not enter numeric IDs. New discovery and outcome reporting
+support LeetCode and CodeChef. Codeforces remains a compatibility metadata type
+for saved history, never a new problem card, platform choice or outcome form.
+Catalog/recommendation reads exclude it; explicit Codeforces discovery queries
+and new outcome requests receive 422 with no substitute or write. Historical
+owner-filtered records/statistics and public direct catalog metadata remain
+available without deleting resources or changing old records.
 
 Reads are independently cancellable and ignore stale responses. Catalog failure,
 empty catalog, restrictive filters, recommendation failure, history/statistics

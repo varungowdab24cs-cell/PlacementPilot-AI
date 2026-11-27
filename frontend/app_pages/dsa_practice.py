@@ -32,7 +32,7 @@ def _history(api):
 
 def render() -> None:
     api = get_api_client()
-    page_header("DSA practice", "Rule-based coding recommendations from LeetCode, CodeChef, and Codeforces.")
+    page_header("DSA practice", "Rule-based coding recommendations from LeetCode and CodeChef.")
     st.caption("Open a problem on its official site. Opening links records nothing here; outcomes must be reported separately.")
     try:
         stats = api.get("/dsa/practice/stats")
@@ -52,6 +52,7 @@ def render() -> None:
     st.subheader("Recommended problems")
     try:
         catalog = TypeAdapter(list[ExternalProblemRead]).validate_python(api.get("/dsa/problems"))
+        catalog = [problem for problem in catalog if problem.platform != 'codeforces']
     except SessionExpired:
         raise
     except (ApiError, ValidationError, TypeError):
@@ -64,10 +65,16 @@ def render() -> None:
     topic_ids = sorted(topic_names, key=lambda key: (topic_names[key].casefold(), key))
     left, middle, right = st.columns(3)
     with left:
-        platform = st.selectbox("Platform", ["All", "leetcode", "codechef", "codeforces"], key="dsa_platform")
+        if st.session_state.get('dsa_platform') == 'codeforces':
+            st.session_state.dsa_platform = 'All'
+            st.info('Codeforces discovery has been retired. Platform reset to All; saved history is unchanged.')
+        platform = st.selectbox("Platform", ["All", "leetcode", "codechef"], key="dsa_platform")
     with middle:
         difficulty = st.selectbox("Difficulty", ["Automatic", "easy", "medium", "hard"], key="dsa_difficulty")
     with right:
+        if st.session_state.get('dsa_topic') not in (None, *topic_ids):
+            st.session_state.dsa_topic = None
+            st.info('The previous topic is unavailable for discovery. Topic reset to All topics.')
         topic_id = st.selectbox("Topic", [None, *topic_ids],
                                 format_func=lambda value: "All topics" if value is None else topic_names[value], key="dsa_topic")
     params = {"limit": 30}
@@ -79,6 +86,7 @@ def render() -> None:
     try:
         problems = TypeAdapter(list[ExternalProblemRead]).validate_python(
             api.get("/dsa/problems/recommendations", params=params))
+        problems = [problem for problem in problems if problem.platform != 'codeforces']
     except SessionExpired:
         raise
     except (ApiError, ValidationError, TypeError):

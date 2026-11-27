@@ -12,6 +12,24 @@ IDs and returned before history when recommendations were empty. Fresh demos
 contained learning links and MCQs but no coding catalog. CodeChef is now an
 additional supported platform; existing Codeforces records and statistics remain.
 
+### Codeforces historical compatibility
+
+New discovery and outcome reporting support LeetCode and CodeChef only.
+`GET /dsa/problems` and `GET /dsa/problems/recommendations` exclude Codeforces,
+including All-platform and topic/difficulty-filtered reads. An explicit
+`platform=codeforces` query returns 422 through normal platform validation;
+there is no substitution. Authenticated outcome POSTs for a legacy Codeforces
+resource return 422 with a sanitized retirement message before any writes or
+adaptive work. Authentication and F2 transaction handling are unchanged.
+
+No resources or practice records are deleted or rewritten. Owner-filtered
+history/statistics still include saved Codeforces records and their evidence.
+The existing public `GET /dsa/problems/{resource_id}` metadata read still accepts
+legacy Codeforces IDs and exposes only public catalog metadata, not student
+records. Compatibility response types retain Codeforces for that purpose.
+Both frontends omit legacy entries from discovery/forms while retaining history;
+React resolves historical titles/platforms through the direct metadata read.
+
 The following policy uses existing configured thresholds and sufficiency flags.
 Default minimum evidence is two completed topic assessments. No mastery formula,
 weight, threshold, accuracy denominator, or completion definition is changed.

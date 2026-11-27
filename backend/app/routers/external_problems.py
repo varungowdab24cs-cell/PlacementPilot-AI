@@ -9,7 +9,7 @@ from backend.app.core.dependencies import get_current_student
 from backend.app.database import get_db
 from backend.app.models import PracticeRecord, Resource, Student
 from backend.app.schemas.external import (
-    ExternalPlatform,
+    DiscoveryPlatform,
     ProblemDifficulty,
     ExternalPracticeStatsRead,
     ExternalProblemAttemptCreate,
@@ -18,6 +18,7 @@ from backend.app.schemas.external import (
 )
 from backend.app.services.external_problems import (
     EXTERNAL_PROBLEM_TYPE,
+    DISCOVERY_PLATFORMS,
     external_problem_query,
     practice_statistics,
     recommend_external_problems,
@@ -57,7 +58,7 @@ def _read_problem(resource: Resource) -> ExternalProblemRead:
 @router.get("/problems", response_model=list[ExternalProblemRead])
 def list_external_problems(
     db: DatabaseSession,
-    platform: Optional[ExternalPlatform] = Query(default=None),
+    platform: Optional[DiscoveryPlatform] = Query(default=None),
     topic_id: Optional[int] = Query(default=None, gt=0),
     difficulty: Optional[ProblemDifficulty] = Query(default=None),
 ) -> list[ExternalProblemRead]:
@@ -75,7 +76,7 @@ def list_external_problems(
 def get_recommended_problems(
     student: CurrentStudent,
     db: DatabaseSession,
-    platform: Optional[ExternalPlatform] = Query(default=None),
+    platform: Optional[DiscoveryPlatform] = Query(default=None),
     topic_id: Optional[int] = Query(default=None, gt=0),
     difficulty: Optional[ProblemDifficulty] = Query(default=None),
     limit: int = Query(default=10, ge=1, le=50),
@@ -99,7 +100,7 @@ def get_recommended_problems(
 @router.get("/problems/{resource_id}", response_model=ExternalProblemRead)
 def get_external_problem(resource_id: int, db: DatabaseSession) -> ExternalProblemRead:
     resource = db.scalar(
-        external_problem_query().where(Resource.id == resource_id)
+        external_problem_query(include_retired=True).where(Resource.id == resource_id)
     )
     if resource is None:
         raise HTTPException(status_code=404, detail="External problem not found")
@@ -124,10 +125,12 @@ def record_external_attempt(
         db.rollback()
         with db.begin():
             resource = db.scalar(
-                external_problem_query().where(Resource.id == resource_id)
+                external_problem_query(include_retired=True).where(Resource.id == resource_id)
             )
             if resource is None:
                 raise HTTPException(status_code=404, detail="External problem not found")
+            if resource.platform not in DISCOVERY_PLATFORMS:
+                raise HTTPException(422, "Codeforces is no longer available for new practice reports. Saved history is unchanged.")
             solved = payload.outcome == "solved"
             record = PracticeRecord(
                 student_id=student_id,

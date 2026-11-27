@@ -1,6 +1,7 @@
 import { safeExternalLink } from './components';
 
 export const platforms = ['leetcode','codechef','codeforces'] as const;
+export const discoveryPlatforms = ['leetcode','codechef'] as const;
 export const outcomes = ['attempted','solved','need_help','skipped'] as const;
 export type Outcome = typeof outcomes[number];
 export interface CodingProblem {

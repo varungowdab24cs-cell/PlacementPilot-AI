@@ -47,11 +47,11 @@ def test_policy_exact_classifications(setup, score, expected, reason):
     db, student, _, topic = setup
     evidence(db, student, topic, score)
     result = recommend_external_problems(db, student)
-    assert len(result) == 3
+    assert len(result) == 2
     assert {item.resource.difficulty for item in result} == {expected}
     assert all(reason in item.reason and item.preferred_difficulty == expected for item in result)
     assert not any(item.coverage_fallback for item in result)
-    assert {item.resource.platform for item in result} == {'leetcode','codechef','codeforces'}
+    assert {item.resource.platform for item in result} == {'leetcode','codechef'}
 
 
 def test_overrides_strict_filters_fallback_and_user_isolation(setup):
@@ -112,7 +112,7 @@ def test_api_codechef_filters_reasons_auth_and_reads_no_side_effects(setup):
     with TestClient(app) as client:
         before = {t: db.connection().exec_driver_sql(f'SELECT count(*) FROM {t}').scalar()
                   for t in ('practice_records','learning_paths','topic_mastery','assessment_attempts')}
-        for platform in ('codechef','codeforces'):
+        for platform in ('codechef','leetcode'):
             response = client.get('/dsa/problems/recommendations', headers=token, params={'platform':platform})
             assert response.status_code == 200
             row = response.json()[0]

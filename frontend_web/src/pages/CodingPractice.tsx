@@ -3,7 +3,7 @@ import { useSession } from '../auth';
 import { useCoding } from '../codingWorkspace';
 import { Card, PageTitle, Status } from '../components';
 import { useResource } from '../useResource';
-import { outcomes, platforms, type CodingProblem, type Outcome } from '../codingContracts';
+import { outcomes, discoveryPlatforms, type CodingProblem, type Outcome } from '../codingContracts';
 
 const labels:Record<string,string>={leetcode:'LeetCode',codechef:'CodeChef',codeforces:'Codeforces',attempted:'Attempted',solved:'Solved',need_help:'Need help',skipped:'Skipped'};
 function timestamp(value:string){
@@ -29,7 +29,7 @@ export function CodingPractice(){
       {paused.map(d=><div key={d.problem.id} className="coding-pending"><strong>{d.problem.title}</strong><p>{d.phase==='sending'?'Saving report…':d.message}</p>
         <p className="help-text">Retained report: {labels[d.outcome]} · {d.seconds.trim()===''?'time unavailable':`${d.seconds} reported seconds`}</p></div>)}</Card>}
     <Card title="Recommended problems"><div className="assessment-filters">
-      <div className="field"><label htmlFor="coding-platform">Platform</label><select id="coding-platform" value={platform} onChange={e=>setPlatform(e.target.value)}><option value="">All platforms</option>{platforms.map(p=><option key={p} value={p}>{labels[p]}</option>)}</select></div>
+      <div className="field"><label htmlFor="coding-platform">Platform</label><select id="coding-platform" value={platform} onChange={e=>setPlatform(e.target.value)}><option value="">All platforms</option>{discoveryPlatforms.map(p=><option key={p} value={p}>{labels[p]}</option>)}</select></div>
       <div className="field"><label htmlFor="coding-topic">Topic</label><select id="coding-topic" value={topic} onChange={e=>setTopic(e.target.value)}><option value="">All topics</option>{topics.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
       <div className="field"><label htmlFor="coding-difficulty">Difficulty</label><select id="coding-difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="">Automatic</option>{['easy','medium','hard'].map(d=><option key={d} value={d}>{d[0].toUpperCase()+d.slice(1)}</option>)}</select></div>
     </div><p className="help-text">{difficulty?`Explicit ${difficulty} overrides automatic difficulty; no difficulty fallback is applied.`:'Automatic difficulty and ranking come from your backend topic evidence.'}</p>

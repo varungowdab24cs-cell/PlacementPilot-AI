@@ -4,6 +4,7 @@ from typing import Literal, Optional
 from pydantic import AnyHttpUrl, BaseModel, Field
 
 ExternalPlatform = Literal["leetcode", "codeforces", "codechef"]
+DiscoveryPlatform = Literal["leetcode", "codechef"]
 ProblemDifficulty = Literal["easy", "medium", "hard"]
 ProblemOutcome = Literal["attempted", "solved", "need_help", "skipped"]
 

@@ -59,6 +59,37 @@ def test_named_topics_reason_link_and_no_writes_on_render():
     assert all(call[0]=='GET' for call in api.calls)
 
 
+def test_legacy_codeforces_is_not_a_discovery_choice_or_report_form():
+    class LegacyApi(Api):
+        def get(self, path, params=None):
+            result = super().get(path, params)
+            if path in ('/dsa/problems', '/dsa/problems/recommendations'):
+                return [dict(PROBLEM, id=99, platform='codeforces', topic_id=99,
+                             topic_name='Retired topic', title='Historical Codeforces task',
+                             official_url='https://codeforces.com/problemset/problem/1/A'), *result]
+            if path == '/dsa/practice/history':
+                return [dict(resource_id=99, outcome='solved', solving_time_seconds=0,
+                             completion_source='self_reported', verified=False)]
+            return result
+    api = LegacyApi()
+    with patch.object(dsa_practice, 'get_api_client', return_value=api):
+        page = AppTest.from_string(PAGE)
+        page.session_state.dsa_platform = 'codeforces'
+        page.session_state.dsa_topic = 99
+        page.run()
+        assert not page.exception
+        platform = next(item for item in page.selectbox if item.label == 'Platform')
+        assert platform.options == ['All', 'leetcode', 'codechef'] and platform.value == 'All'
+        assert any('Platform reset to All' in item.value for item in page.info)
+        assert not any('Retired topic' in option for item in page.selectbox for option in item.options)
+        assert len(page.get('link_button')) == 1
+        assert page.get('link_button')[0].proto.url == PROBLEM['official_url']
+        assert page.dataframe[0].value.iloc[0]['Resource'] == 99
+        page.run()
+        assert not page.exception
+    assert all(call[0] == 'GET' for call in api.calls)
+
+
 def test_filters_are_sent_and_history_visible_with_empty_results():
     api = Api(no_matches=True)
     with patch.object(dsa_practice,'get_api_client',return_value=api):

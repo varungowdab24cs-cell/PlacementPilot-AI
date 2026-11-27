@@ -42,11 +42,31 @@ function backend(options:{empty?:boolean;readFailure?:boolean;postFailure?:numbe
 const reports=(f:ReturnType<typeof backend>['fetcher'])=>f.mock.calls.filter(([,i])=>i?.method==='POST');
 async function card(){return screen.findByRole('article',{name:problem.title});}
 
+it('keeps legacy Codeforces metadata in owned history but out of discovery and report forms',async()=>{
+  const legacy:CodingProblem={...problem,id:99,platform:'codeforces',title:'Historical Codeforces task',topic_id:99,topic_name:'Retired topic',official_url:'https://codeforces.com/problemset/problem/1/A'};
+  const saved:CodingRecord={...record,id:99,resource_id:99,topic_id:99,outcome:'solved'};
+  const b=backend({history:[saved]});const fallback=b.fetcher.getMockImplementation()!;
+  b.fetcher.mockImplementation(async(input,init)=>{
+    const p=new URL(String(input),'http://test.local').pathname;
+    if(p==='/api/dsa/problems'||p==='/api/dsa/problems/recommendations')return json([legacy,problem,chef]);
+    if(p==='/api/dsa/problems/99')return json(legacy);
+    return fallback(input,init);
+  });
+  mount();await card();
+  expect(await screen.findByText('Historical Codeforces task',{selector:'strong'})).toBeVisible();
+  expect(screen.getByText(/Codeforces · Solved/)).toBeVisible();
+  expect(screen.queryByRole('option',{name:'Codeforces'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('option',{name:/Retired topic/})).not.toBeInTheDocument();
+  expect(screen.queryByRole('article',{name:legacy.title})).not.toBeInTheDocument();
+  expect(screen.queryByLabelText(`Outcome for ${legacy.title}`)).not.toBeInTheDocument();
+  expect(reports(b.fetcher)).toHaveLength(0);
+});
+
 it('uses subject-qualified topics, supported platforms and automatic/explicit difficulty query contracts',async()=>{
   const b=backend();mount();await card();
   expect(screen.getByRole('option',{name:'Data Structures / Arrays'})).toBeInTheDocument();
   expect(screen.getByRole('option',{name:'Other Subject / Arrays'})).toBeInTheDocument();
-  expect(screen.getByRole('option',{name:'Codeforces'})).toBeInTheDocument();
+  expect(screen.queryByRole('option',{name:'Codeforces'})).not.toBeInTheDocument();
   const first=b.fetcher.mock.calls.find(([u])=>String(u).includes('/recommendations?'))!;
   expect(String(first[0])).not.toContain('difficulty=');
   await userEvent.selectOptions(screen.getByLabelText('Platform'),'leetcode');
