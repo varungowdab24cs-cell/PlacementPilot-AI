@@ -92,6 +92,30 @@ fully detected because the original membership/count was not snapshotted;
 remaining associated questions reflect current catalog state. No historical
 inconsistencies are automatically repaired.
 
+### No current recommended focus
+
+When recalculation produces no recommendation candidates, active paths are
+marked `superseded` in the same transaction as the evidence update. No empty
+replacement path is created. This also applies to practice recalculation, which
+otherwise retains the active path. Repeating empty recalculation creates no paths.
+Later benchmark evidence can generate a new active path through the normal policy.
+
+Historical items, practice records and results are retained. Unfinished practice
+on a superseded path follows the existing 409 rules for start, resume and submit;
+completed results and identical completed-submission retries remain available.
+Reads never retire or repair historical paths.
+
+`GET /adaptive/learning-path` retains its 404 contract when no active path exists.
+For a student with completed evidence, a superseded path and no current saved
+recommendations, its detail is: "No current recommended focus. Saved results
+remain available; this does not establish proficiency across all topics."
+React recognizes only this exact sanitized detail as the empty-focus state;
+other missing-path, failure and authentication states remain distinct. Streamlit
+already displays the backend detail and its benchmark navigation for this state.
+Neither this state nor an empty recommendation list asserts that every catalog
+topic has been assessed or mastered. The dashboard distinguishes first use,
+insufficient classification evidence, and no current recommended focus.
+
 Manual check on a NEW disposable database: register a synthetic student, finish
 a benchmark, start an available path MCQ activity, select answers and navigate
 to question 2. Leave for Learning Path, use Resume practice, and confirm the

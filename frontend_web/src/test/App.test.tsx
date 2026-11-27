@@ -41,6 +41,22 @@ async function signIn() {
   await user.click(screen.getByRole('button', { name: 'Sign in' }));
 }
 
+it('distinguishes empty recommended focus with sufficient topic evidence from first use', async () => {
+  backend({evidence:true}); mount('/dashboard',true);
+  expect(await screen.findByRole('heading',{name:'No current recommended focus'})).toBeVisible();
+  expect(screen.queryByRole('heading',{name:'A plan needs evidence'})).not.toBeInTheDocument();
+  expect(screen.getByText(/does not establish proficiency across all topics/)).toBeVisible();
+});
+
+it('keeps insufficient topic evidence distinct from no current focus', async () => {
+  const fetcher=backend(); const fallback=fetcher.getMockImplementation()!;
+  fetcher.mockImplementation(async(input,init)=>String(input)==='/api/adaptive/mastery' ?
+    json({...emptyMetrics,completed_attempts:1,assessed_topics:1,observed_accuracy:100,correct_answers:4,assessed_questions:4}):fallback(input,init));
+  mount('/dashboard',true);
+  expect(await screen.findByRole('heading',{name:'More topic evidence is needed'})).toBeVisible();
+  expect(screen.queryByRole('heading',{name:'No current recommended focus'})).not.toBeInTheDocument();
+});
+
 it('resolves a protected profile URL without fetching data, retaining destination on invalid login', async () => {
   const options = { loginInvalid: true }; const fetcher = backend(options); mount('/profile');
   expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeInTheDocument();

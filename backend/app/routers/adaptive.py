@@ -140,6 +140,14 @@ def get_learning_path(
         has_evidence = db.scalar(select(AssessmentAttempt.id).where(
             AssessmentAttempt.student_id == student.id,
             AssessmentAttempt.completed_at.is_not(None)).limit(1)) is not None
+        retired_path = db.scalar(select(LearningPath.id).where(
+            LearningPath.student_id == student.id,
+            LearningPath.status == 'superseded').limit(1)) is not None
+        current_recommendation = db.scalar(select(RecommendationHistory.id).where(
+            RecommendationHistory.student_id == student.id,
+            RecommendationHistory.status == 'recommended').limit(1)) is not None
+        if has_evidence and retired_path and not current_recommendation:
+            raise HTTPException(404, 'No current recommended focus. Saved results remain available; this does not establish proficiency across all topics.')
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=("Your benchmark is saved, but no active path is available. Refresh or contact support."

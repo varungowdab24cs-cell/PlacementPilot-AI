@@ -16,6 +16,7 @@ export function safeDestination(value: unknown): Destination {
 export class ApiError extends Error {
   constructor(public status: number, message: string, public fields: Record<string, string> = {}) { super(message); }
 }
+export class NoRecommendedFocus extends ApiError {}
 // Only these exact backend responses guarantee chat rollback; never expose raw details.
 export class TutorFailure extends ApiError {}
 const rolledBackTutorFailures:Record<string,string>={
@@ -99,6 +100,11 @@ export class StudentSession {
       try { body = await response.json(); } catch { throw new ApiError(502, 'The server returned an unreadable response.'); }
       if (!current() || controller.signal.aborted) throw cancelled();
       if (!response.ok) {
+        if (path === '/adaptive/learning-path' && response.status === 404 &&
+            body && typeof body === 'object' && 'detail' in body && body.detail ===
+            'No current recommended focus. Saved results remain available; this does not establish proficiency across all topics.') {
+          throw new NoRecommendedFocus(404, 'No current recommended focus. Saved results remain available; this does not establish proficiency across all topics.');
+        }
         if (options.method==='POST' && /^\/chat\/sessions\/\d+\/messages$/.test(path)) {
           const detail=body && typeof body==='object' && 'detail' in body && typeof body.detail==='string' ? body.detail : '';
           const known=rolledBackTutorFailures[`${response.status}:${detail}`];

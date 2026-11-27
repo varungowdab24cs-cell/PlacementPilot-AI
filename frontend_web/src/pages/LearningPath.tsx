@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ApiError } from '../api';
+import { ApiError, NoRecommendedFocus } from '../api';
 import { useSession } from '../auth';
 import { useAssessments } from '../assessmentWorkspace';
 import { Card, PageTitle, Status } from '../components';
@@ -19,6 +19,7 @@ export function LearningPathPage() {
       workspace.reconcilePractice(path);
       return path;
     } catch (error) {
+      if (error instanceof NoRecommendedFocus) return 'no_focus' as const;
       if (error instanceof ApiError && error.status === 404) {
         const history = await session.history(signal);
         if (history.length) throw new ApiError(404, 'Your benchmark is saved, but no active path is available. Refresh or contact support.');
@@ -28,9 +29,10 @@ export function LearningPathPage() {
     }
   }, [session, workspace]);
   const path = useResource(load, revision + state.completionRevision);
+  const activePath = path.data && path.data !== 'no_focus' ? path.data : null;
   // One request per unique topic per load, shared by all matching activities.
   const loadLinks = useCallback(async (signal: AbortSignal) => {
-    const entries = await Promise.all([...new Set(path.data?.items.map(i => i.topic_id) || [])].map(async id => {
+    const entries = await Promise.all([...new Set(activePath?.items.map(i => i.topic_id) || [])].map(async id => {
       try {
         const links = await session.learningLinks(id, signal);
         if (links.some(link => link.topic_id !== id)) throw new ApiError(502, 'Resource topic did not match.');
@@ -38,18 +40,19 @@ export function LearningPathPage() {
       } catch { return [id, { error:true }] as const; }
     }));
     return Object.fromEntries(entries) as Record<number, { links?: LearningLink[]; error?: boolean }>;
-  }, [session, path.data]);
+  }, [session, activePath]);
   const resources = useResource(loadLinks);
-  const items = [...(path.data?.items || [])].sort((a,b) => Number(b.practice_state === 'in_progress') - Number(a.practice_state === 'in_progress') || a.position-b.position);
+  const items = [...(activePath?.items || [])].sort((a,b) => Number(b.practice_state === 'in_progress') - Number(a.practice_state === 'in_progress') || a.position-b.position);
   return <><div className="heading-row"><PageTitle title="Your learning path" description="Learn a topic, then finish focused practice." />
     <button className="button secondary" disabled={path.loading || state.busy} onClick={() => setRevision(v => v+1)}>Refresh path</button></div>
     {path.loading && <Status>Loading your learning path…</Status>}
     {path.error && <Status error>{path.error} Use Refresh path to try again.</Status>}
     {path.data === null && <Card title="Build your first path"><p>Complete a benchmark to establish topic evidence. Your path will appear here.</p><Link className="button primary" to="/assessments">Go to assessments</Link></Card>}
+    {path.data === 'no_focus' && <Card title="No current recommended focus"><p>No activities are currently recommended from your saved evidence. This does not establish proficiency across all topics. Saved results remain available.</p><Link to="/assessments">View assessments and saved results</Link></Card>}
     {state.message && <Status error={state.uncertainPractice !== null}>{state.message}</Status>}
     {state.busy && <Status>Opening your owned practice. Please wait…</Status>}
-    {path.data && <><Card title={path.data.title}><div className="heading-row"><strong>{path.data.completed_items} / {path.data.total_items} activities complete</strong><span>{path.data.progress}%</span></div>
-      <progress aria-label="Learning path completion" max={100} value={path.data.progress} />
+    {activePath && <><Card title={activePath.title}><div className="heading-row"><strong>{activePath.completed_items} / {activePath.total_items} activities complete</strong><span>{activePath.progress}%</span></div>
+      <progress aria-label="Learning path completion" max={100} value={activePath.progress} />
       <p className="help-text">Completion means finishing practice. Correctness and estimated mastery are separate.</p></Card>
       {items.some(i => i.practice_state === 'in_progress') && <Status>Unfinished practice appears first. Resume the same attempt; drafts stay separate during internal navigation. After reload or sign-in, unsaved selections are not retained.</Status>}
       {!items.length && <Status>No activities are available in this path. Try a benchmark or contact support.</Status>}

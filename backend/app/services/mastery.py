@@ -206,7 +206,9 @@ def recalculate_student_mastery(
             )
         )
 
-    if create_learning_path and drafts:
+    # Practice normally retains its path, but an empty focus must retire stale
+    # activities too. This update shares the caller's transaction/rollback.
+    if create_learning_path or not drafts:
         db.execute(
             update(LearningPath)
             .where(
@@ -215,6 +217,7 @@ def recalculate_student_mastery(
             )
             .values(status="superseded")
         )
+    if create_learning_path and drafts:
         student = db.get(Student, student_id)
         path = LearningPath(
             student_id=student_id,

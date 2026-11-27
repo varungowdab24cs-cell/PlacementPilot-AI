@@ -46,7 +46,9 @@ export function Dashboard() {
       </Card><Card title="Recommended focus">
         {data.recommendations.length ? <ul className="focus-list">{data.recommendations.slice(0,3).map(item => <li key={item.id}>
           <span className="badge">{item.difficulty}</span><h3>{item.title}</h3><p>{item.rationale}</p></li>)}</ul>
-          : <div className="empty-state"><h3>A plan needs evidence</h3><p>No saved recommendations yet. Your benchmark results help build a topic-level starting plan.</p></div>}
+          : <div className="empty-state">{data.metrics.completed_attempts === 0 ? <><h3>A plan needs evidence</h3><p>Complete a benchmark to build your topic-level starting plan.</p></> :
+            data.metrics.classified_topics === 0 ? <><h3>More topic evidence is needed</h3><p>No current recommended focus is saved. Topic mastery estimates are unavailable until the evidence threshold is met.</p></> :
+            <><h3>No current recommended focus</h3><p>No activities are currently recommended from your saved evidence. This does not establish proficiency across all topics.</p></>}</div>}
       </Card></div>
       <Card title="Topic evidence">
         {data.metrics.topics.length ? <ul className="topic-list">{data.metrics.topics.map(topic => <li key={topic.topic_id}><div><strong>{topic.topic_name}</strong><small>{topic.assessment_count} topic assessment attempts</small></div>

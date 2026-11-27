@@ -57,6 +57,19 @@ it('shows no-path benchmark guidance and performs no writes on read', async()=>{
   expect(await screen.findByRole('link',{name:'Go to assessments'})).toHaveAttribute('href','/assessments');
   expect(posts(b.fetcher)).toHaveLength(0);
 });
+it('shows retired empty focus without first-use or mastery claims and only reads', async()=>{
+  const b=backend();
+  const fallback=b.fetcher.getMockImplementation()!;
+  b.fetcher.mockImplementation(async(input,init)=>String(input)==='/api/adaptive/learning-path' ?
+    json({detail:'No current recommended focus. Saved results remain available; this does not establish proficiency across all topics.'},404):fallback(input,init));
+  mount();
+  expect(await screen.findByRole('heading',{name:'No current recommended focus'})).toBeVisible();
+  expect(screen.getByText(/does not establish proficiency across all topics/)).toBeVisible();
+  expect(screen.getByRole('link',{name:'View assessments and saved results'})).toHaveAttribute('href','/assessments');
+  expect(screen.queryByRole('heading',{name:'Build your first path'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'Start practice'})).not.toBeInTheDocument();
+  expect(posts(b.fetcher)).toHaveLength(0);
+});
 it('starts, retains answers and position on navigation, resumes, completes and reviews persisted results',async()=>{
   const b=backend();mount();
   await userEvent.click(await screen.findByRole('button',{name:'Start practice'}));
