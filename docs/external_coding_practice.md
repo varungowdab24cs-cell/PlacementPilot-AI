@@ -43,10 +43,17 @@ matches rank first globally; solved matches follow as clearly labelled review
 items (including when all eligible matches are solved). All outcomes remain
 unverified. Outcome counts still count records, not unique solved problems.
 Opening links and recommendation reads do not create practice or mastery records.
-Saving an outcome uses the existing write/recalculation behavior; no automatic
-retry is made after an ambiguous failure. Refresh history before considering a
-manual resend, because the existing endpoint is non-idempotent and can save a
-record before a downstream failure. This task does not redesign that transaction.
+The outcome endpoint owns one transaction: it flushes the new record, runs
+adaptive recalculation with `commit=False`, validates the response, then commits
+once. Failures before successful commit roll back the outcome and adaptive
+changes together, including retirement of an empty-focus path. Existing history
+is not repaired. Outcome meanings and optional self-reported times are unchanged.
+
+No automatic retry is made after an ambiguous failure. The endpoint remains
+non-idempotent: a successful commit followed by a lost response can still leave
+delivery uncertain. Refresh history without resending; a similar history entry
+does not prove which request succeeded. Unexpected server failures return a
+sanitized 503 without promising that a client-visible failure proves rollback.
 
 External coding problems and learning links are both excluded from MCQ path
 activity-title selection. Loading either catalog cannot turn an MCQ recommendation

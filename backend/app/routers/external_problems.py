@@ -117,41 +117,57 @@ def record_external_attempt(
     student: CurrentStudent,
     db: DatabaseSession,
 ) -> ExternalProblemAttemptRead:
-    resource = db.scalar(
-        external_problem_query().where(Resource.id == resource_id)
-    )
-    if resource is None:
-        raise HTTPException(status_code=404, detail="External problem not found")
-    solved = payload.outcome == "solved"
-    record = PracticeRecord(
-        student_id=student.id,
-        topic_id=resource.topic_id,
-        resource_id=resource.id,
-        activity_type=EXTERNAL_PROBLEM_TYPE,
-        difficulty=resource.difficulty,
-        completed=solved,
-        questions_completed=1 if solved else 0,
-        total_questions=1,
-        completed_at=datetime.now(timezone.utc) if solved else None,
-        outcome=payload.outcome,
-        solving_time_seconds=payload.solving_time_seconds,
-        completion_source="self_reported",
-        verified=False,
-    )
-    db.add(record)
-    db.commit()
-    db.refresh(record)
-    recalculate_student_mastery(db, student.id, create_learning_path=False)
-    return ExternalProblemAttemptRead(
-        id=record.id,
-        resource_id=record.resource_id,
-        topic_id=record.topic_id,
-        outcome=record.outcome,
-        solving_time_seconds=record.solving_time_seconds,
-        completion_source=record.completion_source,
-        verified=record.verified,
-        created_at=record.created_at,
-    )
+    student_id = student.id
+    try:
+        # Authentication opens a read transaction. Own the complete write unit,
+        # as assessment submission does, rather than committing in the service.
+        db.rollback()
+        with db.begin():
+            resource = db.scalar(
+                external_problem_query().where(Resource.id == resource_id)
+            )
+            if resource is None:
+                raise HTTPException(status_code=404, detail="External problem not found")
+            solved = payload.outcome == "solved"
+            record = PracticeRecord(
+                student_id=student_id,
+                topic_id=resource.topic_id,
+                resource_id=resource.id,
+                activity_type=EXTERNAL_PROBLEM_TYPE,
+                difficulty=resource.difficulty,
+                completed=solved,
+                questions_completed=1 if solved else 0,
+                total_questions=1,
+                completed_at=datetime.now(timezone.utc) if solved else None,
+                outcome=payload.outcome,
+                solving_time_seconds=payload.solving_time_seconds,
+                completion_source="self_reported",
+                verified=False,
+            )
+            db.add(record)
+            # Autoflush is disabled; adaptive collection must see this outcome.
+            db.flush()
+            recalculate_student_mastery(db, student_id, create_learning_path=False, commit=False)
+            response = ExternalProblemAttemptRead(
+                id=record.id,
+                resource_id=record.resource_id,
+                topic_id=record.topic_id,
+                outcome=record.outcome,
+                solving_time_seconds=record.solving_time_seconds,
+                completion_source=record.completion_source,
+                verified=record.verified,
+                created_at=record.created_at,
+            )
+        return response
+    except HTTPException:
+        raise
+    except Exception:
+        # The transaction context rolls back failures before commit. A lost
+        # response after a successful commit is still uncertain to the client.
+        raise HTTPException(
+            status_code=503,
+            detail="The coding outcome could not be confirmed. Refresh history before considering another report.",
+        ) from None
 
 
 @router.get("/practice/history", response_model=list[ExternalProblemAttemptRead])

@@ -60,9 +60,11 @@ There is no automatic or identical-write retry. Read-only history refresh does
 not unlock it or treat a vaguely matching entry as proof of delivery. Pending
 reports remain visible even when filters hide their problem cards.
 
-The existing endpoint commits its record before adaptive recalculation. A later
-500 can therefore mean the report exists. This migration does not repair that
-backend sequence or add idempotency. Reload/sign-out clears local uncertainty,
+The endpoint now commits the outcome and required adaptive updates atomically.
+Pre-commit failures roll back both; unexpected failures return sanitized 503.
+A lost response after successful commit can still mean the report exists.
+There is no backend idempotency, and the client continues to treat unknown
+delivery conservatively, including 503 responses. Reload/sign-out clears local uncertainty,
 not saved records; it must not be used as a write retry. Historical records are
 not rewritten. API timestamps without an offset are displayed as backend time
 with timezone explicitly unspecified, instead of inventing browser-local meaning.

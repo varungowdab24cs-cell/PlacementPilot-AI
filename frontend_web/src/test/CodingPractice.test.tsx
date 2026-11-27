@@ -146,7 +146,7 @@ it('blocks duplicate clicks synchronously while preserving the exact report payl
   resolve({...record,solving_time_seconds:0});await pending;
   expect(w.getSnapshot().revision).toBe(1);await w.submit(problem);expect(send).toHaveBeenCalledOnce();
 });
-it.each([new ApiError(0,'timeout'),new ApiError(500,'post-commit failure'),new DOMException('cancelled','AbortError')])('pauses uncertain sends without retry: %s',async error=>{
+it.each([new ApiError(0,'timeout'),new ApiError(500,'post-commit failure'),new ApiError(503,'outcome could not be confirmed'),new DOMException('cancelled','AbortError')])('pauses uncertain sends without retry: %s',async error=>{
   const s=session();const w=new CodingWorkspace(s,1);const send=vi.spyOn(s,'recordCodingOutcome').mockRejectedValue(error);
   await w.submit(problem);await w.submit(problem);expect(send).toHaveBeenCalledOnce();expect(w.getSnapshot().drafts[21].phase).toBe('uncertain');
 });
