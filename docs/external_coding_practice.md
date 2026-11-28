@@ -208,3 +208,13 @@ to inspect the corresponding evidence-based policy reason. Review CodeChef
 statements in a normal JavaScript-capable browser before treating those mappings
 as content-verified. Automated fixtures/AppTest do not establish browser quality
 or third-party judging availability.
+
+## Current snapshot clarification — 2026-11-28
+
+Committed HEAD contains twelve coding problems; two local-only LeetCode Hard
+additions make fourteen in the working copy. Their coverage and historical
+verification notes remain local work, not clean-clone guarantees. The manual
+rehearsal launchers are untracked, working-copy-only helpers and may apply a
+loader to an existing database or enable configured AI. Prefer the committed
+commands in [current setup](current_setup.md), which also documents accepted
+CodeChef presentation differences and partial browser-verification limits.

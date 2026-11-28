@@ -12,10 +12,17 @@ Run from the project root in separate PowerShell terminals. Use a NEW filename
 if the destination already exists. Creation never removes or overwrites files.
 Failed creation can leave a reserved file; inspect it and choose another name.
 
+For current React/Streamlit startup and an offline wrapper that overrides `.env`
+reliably across PowerShell versions, see [current setup](current_setup.md).
+All ports below are configurable examples. Creation writes a NEW database;
+additive loaders are a separate opt-in operation, not a reset.
+
 ## 1. Create the separate database
 
 ```powershell
-.\.venv\Scripts\python.exe -m scripts.create_demo_database --destination 'C:\Users\varun gowda\Desktop\PlacementPilot-AI\placementpilot-demo-v1.db'
+$demoDb = Join-Path ([System.IO.Path]::GetTempPath()) ('placementpilot-demo-' + [guid]::NewGuid().ToString('N') + '.db')
+.\.venv\Scripts\python.exe -m scripts.create_demo_database --destination $demoDb
+if ($LASTEXITCODE -ne 0) { throw 'Demo creation failed.' }
 ```
 
 The destination must be absolute, its parent must exist, and neither the
@@ -33,13 +40,13 @@ them; no real `.env` or persistent user environment is changed. A fresh JWT
 secret invalidates prior sessions. Catalog writes and AI are disabled here.
 
 ```powershell
-$env:DATABASE_URL = 'sqlite:///C:/Users/varun gowda/Desktop/PlacementPilot-AI/placementpilot-demo-v1.db'
+$env:DATABASE_URL = 'sqlite:///' + $demoDb.Replace('\', '/')
 $env:JWT_SECRET_KEY = .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
 $env:CATALOG_ADMIN_API_KEY = ''
 $env:GROQ_API_KEY = ''
 $env:GROQ_MODEL = ''
 $env:DEBUG = 'false'
-.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8010
+.\.venv\Scripts\python.exe -c "import os,uvicorn; os.environ.update(GROQ_API_KEY='',GROQ_MODEL='',CATALOG_ADMIN_API_KEY='',HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1'); uvicorn.run('backend.app.main:app',host='127.0.0.1',port=8010)"
 ```
 
 ## 3. Start Streamlit in a second terminal

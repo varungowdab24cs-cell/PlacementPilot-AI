@@ -1,7 +1,8 @@
 # React frontend — student workspace
 
-This optional application lives alongside Streamlit. Streamlit remains the
-default/full preparation interface. Nothing here replaces FastAPI, SQLite, JWTs,
+This React student workspace lives alongside the retained Streamlit interface.
+Committed React routes cover the preparation workflows listed below; detailed
+React analytics exists only in the current working copy. Nothing here replaces FastAPI, SQLite, JWTs,
 deterministic scoring, atomic assessment recovery, practice resume, or the
 adaptive/resource/coding services. Runtime requests use the real FastAPI API;
 synthetic responses exist only under `src/test`.
@@ -16,8 +17,16 @@ contracts, failure guarantees and AI-disabled rehearsal commands. See [CODING_PR
 for coding contracts, uncertainty limits and rehearsal commands. See [LEARNING_PATH.md](LEARNING_PATH.md)
 for the current practice stage and rehearsal. See
 [ASSESSMENTS.md](ASSESSMENTS.md) for that migration and its separate rehearsal.
-Detailed analytics and news are not ported. There are no links or buttons pretending these screens exist here.
+Working-copy-only detailed analytics is available at `/analytics`, including saved assessment answer
+coverage, mastery components, snapshots, experiment pre/post scores and coding
+counts. `ANALYTICS.md` and its implementation are untracked local files, absent
+from a clean HEAD checkout. Tech News remains a future improvement;
+there is no existing news screen or API to migrate.
 An optional, labelled new-tab link opens a separately configured legacy app.
+
+For current snapshot distinctions and safe PowerShell startup, use the
+[current setup guide](../docs/current_setup.md). Older rehearsal sections below
+are historical stage records, not current port availability or verification.
 
 ## Toolchain and commands
 
@@ -201,5 +210,6 @@ fixtures. The later assessment migration verified a real 75% benchmark and
 refreshed dashboard/history in its own new database; see ASSESSMENTS.md. No
 assessment results were fabricated in either rehearsal database.
 
-Future stages may port preparation workflows after their real backend/recovery
-contracts are preserved. Those stages are intentionally absent from this shell.
+Committed React supports the listed preparation workflows; React analytics is
+uncommitted. Streamlit remains supported, including analytics. Neither interface
+choice switches production deployment or adds Tech News.

@@ -13,8 +13,9 @@ an LLM.
 - **Backend:** FastAPI application in `backend/app/`, organized into routers,
   schemas, services, core configuration, authentication, database access, and
   SQLAlchemy models.
-- **Frontend:** Streamlit application in `frontend/`, with page, component, and
-  service modules.
+- **Frontend:** React student workspace in `frontend_web/` with assessments,
+  learning paths, coding practice and AI Tutor. React analytics is local-only; the Streamlit
+  interface in `frontend/` is retained for compatibility.
 - **Data:** Curated questions and learning resources in `data/`.
 - **Assessment engine:** Assessment sessions are represented by authenticated
   `AssessmentAttempt` records. Answer keys remain server-side until submission.
@@ -25,7 +26,7 @@ an LLM.
   chat sessions. Sentence-transformers embeddings are loaded lazily for a
   future semantic resource-retrieval layer; the adaptive engine remains the
   authority for mastery and assessment scoring.
-- **External DSA practice:** Curated LeetCode and Codeforces URLs are stored as
+- **External DSA practice:** Curated LeetCode and CodeChef URLs are stored as
   resources. Student outcomes are self-reported unless a future authorized
   platform integration verifies them.
 - **Configuration:** Environment variables are documented in `.env.example`;
@@ -64,7 +65,7 @@ From the repository root, create and activate a virtual environment:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-Copy-Item .env.example .env
+if (!(Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 ```
 
 Set local credentials and other values in `.env`. `JWT_SECRET_KEY` must be at
@@ -89,32 +90,11 @@ available under their existing access rules.
 
 ## Run locally
 
-Start the FastAPI backend:
-
-```powershell
-uvicorn backend.app.main:app --reload
-```
-
-Start the Streamlit frontend in a second terminal:
-
-```powershell
-streamlit run frontend/app.py
-```
-
-The backend API documentation is available at `http://127.0.0.1:8000/docs`.
-The frontend uses `BACKEND_URL` for the FastAPI base URL and defaults to
-`http://127.0.0.1:8000`. It stores only the short-lived access token in
-Streamlit session state; Groq and Hugging Face credentials remain backend-only.
-
-Seed the development sample question bank:
-
-```powershell
-python -m scripts.seed_sample_data
-```
-
-The sample dataset is stored in
-`data/questions/sample_questions.json`; every seeded question is marked as a
-sample question.
+Use the [current setup and snapshot guide](docs/current_setup.md) for separate
+PowerShell terminals, a fresh disposable database, offline backend configuration,
+React proxy/port matching, and the optional retained Streamlit interface. Ports
+are examples; check availability first. Backend startup and student actions write
+the selected database. No frontend switch or production deployment is implied.
 
 ## Testing
 
@@ -177,7 +157,7 @@ limitations are documented in `docs/research_evaluation.md`.
   messages.
 - `POST /chat/sessions/{session_id}/messages` - request structured tutoring
   guidance in concept, hint, aptitude, or programming mode.
-- `GET /dsa/problems` - list curated LeetCode/Codeforces problems with filters.
+- `GET /dsa/problems` - list curated LeetCode/CodeChef problems with filters.
 - `GET /dsa/problems/recommendations` - retrieve mastery-based DSA
   recommendations.
 - `POST /dsa/problems/{resource_id}/attempts` - record a self-reported problem
@@ -202,13 +182,13 @@ boundaries are documented in `docs/external_dsa_problems.md`.
 The layered system design and generated OpenAPI documentation are described in
 `docs/architecture.md`.
 
-## Optional React frontend preview
+## React workspace and retained Streamlit
 
 The separate `frontend_web` application currently provides registration,
 sign-in, an owned dashboard, profile editing, and benchmark assessments with
 submission recovery and result review, plus Learning Path MCQ Start/Resume/Review
 and curated topic-learning links, plus Coding Practice with official problem links
 and self-reported outcomes, plus AI Tutor conversations and draft recovery.
-Streamlit remains the default
-interface for preparation workflows. See [frontend_web/README.md](frontend_web/README.md)
+React and Streamlit are separate supported interfaces; Streamlit retains analytics
+in committed HEAD. React analytics and presentation updates are working-copy-only. See [frontend_web/README.md](frontend_web/README.md)
 for installation, isolated rehearsal startup, authentication limits, and checks.

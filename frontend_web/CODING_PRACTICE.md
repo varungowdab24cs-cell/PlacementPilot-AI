@@ -82,13 +82,15 @@ and path-item completion. Existing backend evidence policy remains authoritative
 
 ## Catalog limitations
 
-The curated demo has twelve coding problems: six LeetCode and six CodeChef,
+Committed HEAD has twelve coding problems: six LeetCode and six CodeChef,
 covering Arrays, Stacks and Python Loops. It has no Codeforces or hard problems;
-those selections correctly show no matches. Support in the API does not imply
-seeded coverage. Editorial difficulty is not a platform rating or cross-platform
-equivalence. Provisional CodeChef entries retain the essential visible warning:
-only official page titles were checked; JavaScript-dependent statement access
-was not verified. Detailed provenance and verification dates are in disclosures.
+explicit Codeforces discovery is rejected with 422, and unsupported Hard
+combinations return no matches. Local-only additions add two LeetCode Hard
+problems (Arrays/Stacks), for fourteen entries. See [snapshot status](../docs/current_setup.md). Editorial difficulty is not a platform rating or cross-platform
+equivalence. HEAD retains the older prominent provisional warning. The accepted working-copy
+presentation uses concise CodeChef guidance with full verification details in
+the disclosure. Do not restore the intrusive warning as a follow-up task.
+Only page titles were checked for provisional entries; statement access was not verified.
 This migration makes no claim that all CodeChef statements were reviewed, or that
 external destinations will remain available. No live website requests run in tests.
 
