@@ -1,3 +1,4 @@
+import { enumLabel } from '../displayText';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useSession } from '../auth';
@@ -79,7 +80,7 @@ function Setup() {
         setTopicId(e.target.value ? Number(e.target.value) : null); setCount(4);
       }}><option value="">All topics</option>{topicList.data?.filter(topic => topic.subject_id === subjectId).map(topic => <option key={topic.id} value={topic.id}>{topic.name}</option>)}</select></div>
       <div className="field"><label htmlFor="assessment-difficulty">Difficulty</label><select id="assessment-difficulty" value={difficulty} disabled={launchBlocked || subjectId === null} onChange={e => { setDifficulty(e.target.value as Difficulty | ''); setCount(4); }}>
-        <option value="">All difficulties</option>{['easy','medium','hard'].map(value => <option key={value} value={value}>{value}</option>)}</select></div>
+        <option value="">All difficulties</option>{['easy','medium','hard'].map(value => <option key={value} value={value}>{enumLabel(value)}</option>)}</select></div>
     </div>
     {topicList.error && <Status error>{topicList.error}</Status>}
     {matches.error && <Status error>{matches.error}</Status>}
@@ -118,7 +119,7 @@ function ActiveAttempt({ draft }: { draft: AttemptDraft }) {
   return <Card className="active-assessment"><div className="heading-row"><div><span className="eyebrow">Attempt {id}</span><h2 ref={heading} tabIndex={-1}>Question {draft.position + 1} of {questions.length}</h2></div>
     <span role="status" className="answer-count">{Object.keys(draft.answers).length} answered · {questions.length - Object.keys(draft.answers).length} unanswered</span></div>
     {draft.message && <Status>{draft.message}</Status>}
-    <p className="muted">{question.difficulty} · Attempt ID {id}. Keep this ID for owned retrieval after a reload.</p>
+    <p className="muted">{enumLabel(question.difficulty)} · Attempt ID {id}. Keep this ID for owned retrieval after a reload.</p>
     <pre className="question-prompt">{question.prompt}</pre>
     <fieldset className="answer-options" disabled={state.busy}><legend>Choose an answer</legend>
       {question.options.map((option, index) => <label key={`${id}:${question.id}:${index}`} className={draft.answers[question.id] === option ? 'option selected' : 'option'}>

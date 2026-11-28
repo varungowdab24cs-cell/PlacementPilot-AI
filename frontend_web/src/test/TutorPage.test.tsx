@@ -71,7 +71,7 @@ it('preserves separate drafts and modes across conversations and internal naviga
   await userEvent.selectOptions(screen.getByLabelText('Conversation history'),'1');await fill('First draft');await userEvent.selectOptions(screen.getByLabelText('Tutor mode'),'aptitude');
   await userEvent.selectOptions(screen.getByLabelText('Conversation history'),'2');await fill('Second draft');
   await userEvent.click(screen.getByRole('link',{name:'Dashboard'}));await screen.findByRole('heading',{name:'Your preparation, at a glance'});
-  await userEvent.click(screen.getByRole('link',{name:'AI Tutor'}));expect(screen.getByLabelText('Message',{exact:true})).toHaveValue('Second draft');
+  await userEvent.click(screen.getByRole('link',{name:'AI tutor'}));expect(screen.getByLabelText('Message',{exact:true})).toHaveValue('Second draft');
   await userEvent.selectOptions(screen.getByLabelText('Conversation history'),'1');expect(screen.getByLabelText('Message',{exact:true})).toHaveValue('First draft');expect(screen.getByLabelText('Tutor mode')).toHaveValue('aptitude');
   await userEvent.click(screen.getByRole('button',{name:'New conversation'}));expect(screen.getByLabelText('Message',{exact:true})).toHaveValue('New draft');expect(screen.getByLabelText('Tutor mode')).toHaveValue('hint');
 });

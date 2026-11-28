@@ -98,7 +98,7 @@ tbody th { font-weight: 500; min-width: 130px; }
 .site-footer { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; padding: 20px max(24px,calc((100vw - 1192px)/2)); border-top: 1px solid var(--line); gap: 16px; }
 .notice { padding: 12px 16px; border: 1px solid #c9ddcf; border-radius: 8px; background: #f0f8f2; color: #285d39; font-size: 14px; margin-bottom: 20px; }
 .notice.error { background: #fff1f2; border-color: #eec9ce; color: #9a2435; }
-.eyebrow { display: block; text-transform: uppercase; color: var(--accent); font-size: 10px; font-weight: 650; letter-spacing: 1.8px; margin-bottom: 14px; }
+.eyebrow { display: block; text-transform: none; color: var(--accent); font-size: 10px; font-weight: 650; letter-spacing: 1.8px; margin-bottom: 14px; }
 .auth-layout { min-height: 100vh; display: grid; grid-template-columns: .95fr 1.05fr; }
 .auth-story { background: #191a1d; color: white; display: flex; flex-direction: column; justify-content: space-between; gap: 60px; padding: 40px clamp(28px,5vw,75px); position: relative; overflow: hidden; }
 .auth-story::after { content: ''; position: absolute; height: 250px; width: 250px; border: 1px solid #ffffff12; border-radius: 50%; right: -100px; bottom: 90px; pointer-events: none; }
@@ -272,3 +272,6 @@ progress { width:100%; accent-color:var(--accent); margin-top:12px; }
 .tutor-pending { margin:12px 0; }
 .tutor-empty-hint { display:none; }
 @media(max-width:900px) { .tutor-grid { grid-template-columns:minmax(0,1fr); } .tutor-messages { max-height:220px; } .tutor-thread.tutor-empty { display:none; } .tutor-empty-hint { display:block; } }
+
+/* Keep the full student navigation usable on tablet widths. */
+@media (min-width:701px) and (max-width:1150px) { .desktop-nav { display:none; } .mobile-menu { display:block; } }

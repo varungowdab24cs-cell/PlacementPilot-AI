@@ -1,3 +1,4 @@
+import { enumLabel } from '../displayText';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ApiError, NoRecommendedFocus } from '../api';
@@ -59,9 +60,9 @@ export function LearningPathPage() {
       <section className="path-list" aria-label="Learning path activities">{items.map(item => {
         const completed = item.practice_state === 'completed';
         const res = resources.data?.[item.topic_id];
-        return <Card key={item.id} title={item.topic_name} className="path-activity"><div className="heading-row"><span>{item.difficulty} · {item.activity_type}</span><strong>{item.practice_state.replaceAll('_',' ')}</strong></div>
+        return <Card key={item.id} title={item.topic_name} className="path-activity"><div className="heading-row"><span>{enumLabel(item.difficulty)} · {enumLabel(item.activity_type)}</span><strong>{enumLabel(item.practice_state)}</strong></div>
           <p>{item.title}</p><details><summary>Why this activity?</summary><p>{item.rationale}</p></details>
-          <p className="help-text">{item.available_questions} matching MCQs · Activity status: {item.status}</p>
+          <p className="help-text">{item.available_questions} matching MCQs · Activity status: {enumLabel(item.status)}</p>
           {item.unavailable_reason && <Status>{item.unavailable_reason}</Status>}
           {item.activity_type !== 'practice' && <p>This activity type is not supported as MCQ practice here.</p>}
           {(completed || (item.activity_type === 'practice' && (item.practice_state === 'in_progress' || (!item.unavailable_reason && item.available_questions > 0)))) &&

@@ -24,7 +24,7 @@ export function TutorPage(){
   const emptyThread=!messages.length&&!proof&&!history.loading&&!history.error;
   const outstanding=Object.entries(state.drafts).filter(([id,d])=>id!==(active===null?'new':String(active))&&d.phase!=='editing');
   function submit(e:FormEvent){e.preventDefault();if(historyReady)void workspace.send(active);}
-  return <><PageTitle title="AI Tutor" description="Ask for an explanation or a hint. Guidance does not change official scores." />
+  return <><PageTitle title="AI tutor" description="Ask for an explanation or a hint. Guidance does not change official scores." />
     <div className="tutor-controls"><div className="field"><label htmlFor="tutor-conversation">Conversation history</label><select id="tutor-conversation" value={active??'new'} onChange={e=>workspace.select(e.target.value==='new'?null:Number(e.target.value))}>
       <option value="new">New conversation draft</option>{choices?.map(c=><option key={c.id} value={c.id}>{c.title||'Untitled conversation'} · #{c.id}</option>)}
       {active!==null&&!available&&<option value={active}>{!choices?'Selected conversation (loading history)':'Selected conversation unavailable'}</option>}
@@ -39,9 +39,9 @@ export function TutorPage(){
       {history.loading&&active!==null&&<Status>Loading owned messages…</Status>}
       <div className="tutor-messages" role="region" aria-label="Conversation messages" tabIndex={0}>
         {!messages.length&&!proof&&<p className="muted">{active===null?'Your first send creates a conversation. Choose a prompt or write below.':'No messages saved in this conversation yet.'}</p>}
-        {messages.map(m=><article key={m.id} className={`tutor-message ${m.role}`} aria-label={`${m.role==='user'?'You':'AI Tutor'} message`}><strong>{m.role==='user'?'You':'AI Tutor'}</strong><MessageText text={m.content}/></article>)}
+        {messages.map(m=><article key={m.id} className={`tutor-message ${m.role}`} aria-label={`${m.role==='user'?'You':'AI tutor'} message`}><strong>{m.role==='user'?'You':'AI tutor'}</strong><MessageText text={m.content}/></article>)}
         {proof&&!messages.some(m=>m.id===proof.reply.user_message_id)&&<article className="tutor-message user" aria-label="You message"><strong>You · confirmed send</strong><MessageText text={proof.text}/></article>}
-        {proof&&!messages.some(m=>m.id===proof.reply.assistant_message_id)&&<article className="tutor-message assistant" aria-label="AI Tutor message"><strong>AI Tutor · saved reply</strong><MessageText text={proof.reply.answer}/></article>}
+        {proof&&!messages.some(m=>m.id===proof.reply.assistant_message_id)&&<article className="tutor-message assistant" aria-label="AI tutor message"><strong>AI tutor · saved reply</strong><MessageText text={proof.reply.answer}/></article>}
       </div>
     </Card><Card title="Your message" className="tutor-composer">
       {emptyThread&&<p className="tutor-empty-hint help-text">{active===null?'Your first send creates a conversation.':'No messages saved yet.'}</p>}

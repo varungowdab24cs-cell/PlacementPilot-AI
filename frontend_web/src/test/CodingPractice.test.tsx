@@ -135,7 +135,7 @@ it('preserves per-problem draft values through internal navigation',async()=>{
   await userEvent.type(within(c).getByLabelText(`Optional self-reported seconds for ${problem.title}`),'0');
   await userEvent.click(screen.getByRole('link',{name:'Dashboard'}));
   await screen.findByRole('heading',{name:'Your preparation, at a glance'});
-  await userEvent.click(screen.getByRole('link',{name:'Coding Practice'}));c=await card();
+  await userEvent.click(screen.getByRole('link',{name:'Coding practice'}));c=await card();
   expect(within(c).getByLabelText(`Outcome for ${problem.title}`)).toHaveValue('skipped');
   expect(within(c).getByLabelText(`Optional self-reported seconds for ${problem.title}`)).toHaveValue(0);
 });
@@ -201,7 +201,7 @@ it('does not accept a mismatched confirmation as proof of delivery',async()=>{
 it('does not render late recommendation data after explicit logout',async()=>{
   backend();const s=session();let resolve!:(v:CodingProblem[])=>void;
   vi.spyOn(s,'codingRecommendations').mockImplementation(()=>new Promise(r=>{resolve=r;}));mount(s);
-  await screen.findByRole('heading',{name:'Coding Practice',level:1});
+  await screen.findByRole('heading',{name:'Coding practice',level:1});
   await act(async()=>{s.logout();resolve([problem]);});
   expect(await screen.findByRole('heading',{name:'Welcome back'})).toBeVisible();expect(screen.queryByRole('article')).not.toBeInTheDocument();
 });

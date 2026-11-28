@@ -1,3 +1,4 @@
+import { enumLabel } from '../displayText';
 import { useCallback, useState, type FormEvent } from 'react';
 import { useSession } from '../auth';
 import { useCoding } from '../codingWorkspace';
@@ -21,7 +22,7 @@ export function CodingPractice(){
   const recommendations=useResource(recommendationsLoad,refresh+state.revision);
   const topics=[...new Map((catalog.data||[]).map(p=>[p.topic_id,{id:p.topic_id,name:`${p.subject_name} / ${p.topic_name}`}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
   const paused=Object.values(state.drafts).filter(d=>d.phase==='uncertain'||d.phase==='sending');
-  return <><div className="heading-row"><PageTitle title="Coding Practice" description="Choose an official problem. Record your experience separately." />
+  return <><div className="heading-row"><PageTitle title="Coding practice" description="Choose an official problem. Record your experience separately." />
     <button className="button secondary" onClick={()=>setRefresh(v=>v+1)} disabled={catalog.loading||recommendations.loading}>Refresh problems</button></div>
     <p className="help-text">Outcomes and optional time are self-reported and unverified. Opening a link records nothing. Coding reports are separate from MCQ path completion.</p>
     <CodingHistory catalog={catalog.data} />
@@ -31,7 +32,7 @@ export function CodingPractice(){
     <Card title="Recommended problems"><div className="assessment-filters">
       <div className="field"><label htmlFor="coding-platform">Platform</label><select id="coding-platform" value={platform} onChange={e=>setPlatform(e.target.value)}><option value="">All platforms</option>{discoveryPlatforms.map(p=><option key={p} value={p}>{labels[p]}</option>)}</select></div>
       <div className="field"><label htmlFor="coding-topic">Topic</label><select id="coding-topic" value={topic} onChange={e=>setTopic(e.target.value)}><option value="">All topics</option>{topics.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
-      <div className="field"><label htmlFor="coding-difficulty">Difficulty</label><select id="coding-difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="">Automatic</option>{['easy','medium','hard'].map(d=><option key={d} value={d}>{d[0].toUpperCase()+d.slice(1)}</option>)}</select></div>
+      <div className="field"><label htmlFor="coding-difficulty">Difficulty</label><select id="coding-difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="">Automatic</option>{['easy','medium','hard'].map(d=><option key={d} value={d}>{enumLabel(d)}</option>)}</select></div>
     </div><p className="help-text">{difficulty?`Explicit ${difficulty} overrides automatic difficulty; no difficulty fallback is applied.`:'Automatic difficulty and ranking come from your backend topic evidence.'}</p>
       {catalog.loading&&<Status>Loading coding catalog…</Status>}
       {catalog.error&&<Status error>Coding catalog unavailable: {catalog.error} Use Refresh problems. This is not an empty catalog.</Status>}
@@ -49,7 +50,7 @@ export function CodingPractice(){
 function ProblemCard({problem:p}:{problem:CodingProblem}){
   const {workspace,state}=useCoding();const draft=state.drafts[p.id];const phase=draft?.phase||'editing';
   function submit(e:FormEvent){e.preventDefault();void workspace.submit(p);}
-  return <article className="coding-problem" aria-label={p.title}><div className="heading-row"><h3>{p.title}</h3><span>{labels[p.platform]} · {p.difficulty}</span></div>
+  return <article className="coding-problem" aria-label={p.title}><div className="heading-row"><h3>{p.title}</h3><span>{labels[p.platform]} · {enumLabel(p.difficulty)}</span></div>
     <p className="help-text">{p.subject_name} / {p.topic_name}</p>
     {p.self_reported_solved&&<strong className="coding-badge">Previously self-reported solved · review (unverified)</strong>}
     {p.coverage_fallback&&<Status>Coverage fallback · preferred {p.preferred_difficulty||'difficulty unavailable'}. See the backend reason below.</Status>}

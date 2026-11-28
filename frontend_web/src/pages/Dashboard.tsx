@@ -1,3 +1,4 @@
+import { enumLabel } from '../displayText';
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useSession } from '../auth';
@@ -45,14 +46,14 @@ export function Dashboard() {
           : <div className="empty-state"><span className="empty-symbol" aria-hidden="true">↗</span><h3>Your first result starts the story</h3><p>Complete a benchmark assessment to see saved results here.</p><Link to="/assessments">Set up an assessment</Link></div>}
       </Card><Card title="Recommended focus">
         {data.recommendations.length ? <ul className="focus-list">{data.recommendations.slice(0,3).map(item => <li key={item.id}>
-          <span className="badge">{item.difficulty}</span><h3>{item.title}</h3><p>{item.rationale}</p></li>)}</ul>
+          <span className="badge">{enumLabel(item.difficulty)}</span><h3>{item.title}</h3><p>{item.rationale}</p></li>)}</ul>
           : <div className="empty-state">{data.metrics.completed_attempts === 0 ? <><h3>A plan needs evidence</h3><p>Complete a benchmark to build your topic-level starting plan.</p></> :
             data.metrics.classified_topics === 0 ? <><h3>More topic evidence is needed</h3><p>No current recommended focus is saved. Topic mastery estimates are unavailable until the evidence threshold is met.</p></> :
             <><h3>No current recommended focus</h3><p>No activities are currently recommended from your saved evidence. This does not establish proficiency across all topics.</p></>}</div>}
       </Card></div>
       <Card title="Topic evidence">
         {data.metrics.topics.length ? <ul className="topic-list">{data.metrics.topics.map(topic => <li key={topic.topic_id}><div><strong>{topic.topic_name}</strong><small>{topic.assessment_count} topic assessment attempts</small></div>
-          <div><span>{percentage(topic.mastery_score)}</span><span className="badge neutral">{topic.is_sufficient ? topic.mastery_level : 'Insufficient evidence'}</span></div></li>)}</ul>
+          <div><span>{percentage(topic.mastery_score)}</span><span className="badge neutral">{topic.is_sufficient ? enumLabel(topic.mastery_level) : 'Insufficient evidence'}</span></div></li>)}</ul>
           : <p className="muted">No topic evidence yet. An empty record is not zero performance.</p>}
       </Card>
     </>}
