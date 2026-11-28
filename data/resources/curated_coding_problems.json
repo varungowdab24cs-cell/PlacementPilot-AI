@@ -166,5 +166,33 @@
     "difficulty_source": "editorial",
     "verified_on": "2026-11-25",
     "verification_status": "title_only_js_required"
+  },
+  {
+    "dataset_id": "leetcode-trapping-rain-water",
+    "title": "Trapping Rain Water",
+    "subject": "Data Structures",
+    "topic": "Arrays",
+    "platform": "leetcode",
+    "difficulty": "hard",
+    "official_url": "https://leetcode.com/problems/trapping-rain-water/",
+    "description": "Reason about boundary heights to compute trapped water efficiently.",
+    "platform_difficulty": "Hard",
+    "difficulty_source": "platform_label",
+    "verified_on": "2026-11-27",
+    "verification_status": "content_verified"
+  },
+  {
+    "dataset_id": "leetcode-largest-rectangle-in-histogram",
+    "title": "Largest Rectangle in Histogram",
+    "subject": "Data Structures",
+    "topic": "Stacks",
+    "platform": "leetcode",
+    "difficulty": "hard",
+    "official_url": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+    "description": "Use a monotonic stack to track candidate rectangle boundaries.",
+    "platform_difficulty": "Hard",
+    "difficulty_source": "platform_label",
+    "verified_on": "2026-11-27",
+    "verification_status": "content_verified"
   }
 ]

@@ -105,10 +105,9 @@ is given. Do not blindly run it. The committed commands above are the alternativ
 ## Catalog, evidence and historical compatibility
 
 Committed catalog: 72 MCQs, six topics, four questions per topic/difficulty;
-12 learning links; 12 coding problems (six LeetCode, six CodeChef), with easy
-and medium coverage and no Hard entries. Local-only additions supply two LeetCode
-Hard problems (Arrays/Stacks), making 14 coding problems. A clean HEAD setup
-cannot use those additions. Difficulty is editorial except where platform labels
+12 learning links; 14 coding problems (eight LeetCode, six CodeChef), including
+LeetCode Hard problems for Arrays and Stacks. Other topic/platform/difficulty
+combinations may have no matching problem. Difficulty is editorial except where platform labels
 are explicitly recorded; coverage is not a cross-platform rating equivalence.
 
 F3 limits discovery/new outcome reports to LeetCode/CodeChef. Explicit Codeforces

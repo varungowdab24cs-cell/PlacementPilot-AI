@@ -82,7 +82,8 @@ def main():
         path = create_demo_database(args.destination)
     except Exception:
         parser.exit(1, 'Demo creation failed. Check the absolute destination and choose a new file; existing files are never replaced.\n')
-    print(f'Created {path}: 72 questions, 6 topics, 12 learning links, 12 coding problems, no student history.')
+    from scripts.coding_problem_dataset import problems
+    print(f'Created {path}: 72 questions, 6 topics, 12 learning links, {len(problems())} coding problems, no student history.')
 
 
 if __name__ == '__main__':

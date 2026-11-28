@@ -132,18 +132,23 @@ def digest(path):
 
 def test_curated_coverage_idempotency_and_conflict(tmp_path):
     rows = problems()
-    assert len(rows) == 12 and len({r['dataset_id'] for r in rows}) == 12
+    assert len(rows) == 14 and len({r['dataset_id'] for r in rows}) == 14
+    assert len({r['official_url'] for r in rows}) == 14
     assert {r['platform'] for r in rows} == {'leetcode','codechef'}
+    for topic in ('Arrays', 'Stacks'):
+        assert any(r['platform'] == 'leetcode' and r['topic'] == topic
+                   and r['difficulty'] == 'hard' and r['platform_difficulty'] == 'Hard'
+                   for r in rows)
     path = create_demo_database(tmp_path/'demo.db')
     with sqlite3.connect(path) as db:
         assert db.execute('SELECT count(*) FROM questions').fetchone()[0] == 72
         assert db.execute("SELECT count(*) FROM resources WHERE resource_type='learning_link'").fetchone()[0] == 12
-        assert db.execute("SELECT count(*) FROM resources WHERE resource_type='external_problem'").fetchone()[0] == 12
+        assert db.execute("SELECT count(*) FROM resources WHERE resource_type='external_problem'").fetchone()[0] == 14
         persisted = db.execute("SELECT s.name,t.name,r.title FROM resources r JOIN topics t ON r.topic_id=t.id JOIN subjects s ON t.subject_id=s.id WHERE r.resource_type='external_problem'").fetchall()
         assert set(persisted) == {(r['subject'],r['topic'],r['title']) for r in rows}
     before = digest(path)
-    assert load_database(path, loader=load_problems) == dict(insert=0, unchanged=12, add_columns=[])
-    assert load_database(path, apply=True, loader=load_problems)['unchanged'] == 12
+    assert load_database(path, loader=load_problems) == dict(insert=0, unchanged=14, add_columns=[])
+    assert load_database(path, apply=True, loader=load_problems)['unchanged'] == 14
     assert digest(path) == before
     with sqlite3.connect(path) as db:
         db.execute("UPDATE resources SET difficulty='hard' WHERE title='Two Sum'")
@@ -151,6 +156,33 @@ def test_curated_coverage_idempotency_and_conflict(tmp_path):
     with pytest.raises(ValueError, match='Conflicting resource'):
         load_database(path, apply=True, loader=load_problems)
     assert digest(path) == conflict
+
+
+def test_curated_hard_filter_and_incremental_upgrade(tmp_path):
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    path = create_demo_database(tmp_path/'hard.db')
+    with sqlite3.connect(path) as connection:
+        connection.execute("DELETE FROM resources WHERE difficulty='hard' AND platform='leetcode'")
+        original = connection.execute('SELECT * FROM resources ORDER BY id').fetchall()
+    assert load_database(path, apply=True, loader=load_problems) == dict(insert=2, unchanged=12, add_columns=[])
+    with sqlite3.connect(path) as connection:
+        assert connection.execute('SELECT * FROM resources ORDER BY id LIMIT ?', (len(original),)).fetchall() == original
+        assert connection.execute('SELECT count(*) FROM questions').fetchone()[0] == 72
+    engine = create_engine(f'sqlite:///{path.as_posix()}')
+    try:
+        with Session(engine) as db:
+            student = Student(full_name='Hard filter check', email='hard@example.com', password_hash='unused')
+            db.add(student); db.commit()
+            result = recommend_external_problems(db, student, platform='leetcode', difficulty='hard')
+            assert {r.resource.title for r in result} == {'Trapping Rain Water', 'Largest Rectangle in Histogram'}
+            assert all(r.resource.difficulty == 'hard' and not r.coverage_fallback for r in result)
+            for topic in db.scalars(select(Topic).where(Topic.name.in_(['Arrays', 'Stacks']))):
+                filtered = recommend_external_problems(db, student, platform='leetcode', difficulty='hard', topic_id=topic.id)
+                assert len(filtered) == 1 and filtered[0].resource.topic_id == topic.id
+    finally:
+        engine.dispose()
 
 
 def test_disposable_old_schema_loading_preserves_codeforces_and_learning_links(tmp_path):
@@ -163,7 +195,7 @@ def test_disposable_old_schema_loading_preserves_codeforces_and_learning_links(t
     hashed = digest(path)
     assert load_database(path,loader=load_problems)['add_columns'] == ['coding_metadata']
     assert digest(path) == hashed
-    assert load_database(path,apply=True,loader=load_problems)['insert'] == 12
+    assert load_database(path,apply=True,loader=load_problems)['insert'] == 14
     with sqlite3.connect(path) as db:
         after = db.execute('SELECT * FROM resources ORDER BY id LIMIT ?', (len(before),)).fetchall()
         assert after == [row+(None,) for row in before]
@@ -178,3 +210,18 @@ def test_loader_missing_mapping_refuses_before_inserting(tmp_path):
     with pytest.raises(ValueError,match='Missing or ambiguous'):
         load_database(path,apply=True,loader=load_problems)
     assert digest(path) == before
+
+
+def test_demo_creation_output_uses_dataset_count(tmp_path, monkeypatch, capsys):
+    from scripts.create_demo_database import main
+
+    destination = tmp_path / 'cli-demo.db'
+    monkeypatch.setattr('sys.argv', ['create_demo_database', '--destination', str(destination)])
+    main()
+    assert capsys.readouterr().out == (
+        f'Created {destination.resolve()}: 72 questions, 6 topics, 12 learning links, '
+        f'{len(problems())} coding problems, no student history.\n'
+    )
+    with sqlite3.connect(destination) as db:
+        assert db.execute('SELECT count(*) FROM questions').fetchone()[0] == 72
+        assert db.execute("SELECT count(*) FROM resources WHERE resource_type='external_problem'").fetchone()[0] == len(problems())

@@ -120,7 +120,7 @@ def test_safe_read_contract_auth_and_no_side_effects(demo_client):
     assert client.get(f'/topics/{topics[0][0]}/resources').status_code == 401
     assert client.post(f'/topics/{topics[0][0]}/resources', headers=headers, json={}).status_code == 405
     coding = client.get('/dsa/problems').json()
-    assert len(coding) == 12
+    assert len(coding) == 14
     assert {row['platform'] for row in coding} == {'leetcode', 'codechef'}
     assert all(row['id'] not in {link['id'] for link in response.json()} for row in coding)
     assert digest(path) == before

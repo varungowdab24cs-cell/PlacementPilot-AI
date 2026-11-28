@@ -90,8 +90,9 @@ names and contains no invented or externally verified URLs:
 | Quantitative Aptitude / Ratios | Reduce ratios, equalize shared terms, convert total parts to quantities and invert time ratios to obtain rates. |
 
 New demo creation also loads twelve curated external learning links (two per
-topic) from `data/resources/topic_learning_links.json`, plus twelve coding problems
-from `data/resources/curated_coding_problems.json`. Learning Path shows the learning links
+topic) from `data/resources/topic_learning_links.json`, plus fourteen coding problems
+(eight LeetCode and six CodeChef) from `data/resources/curated_coding_problems.json`,
+including LeetCode Hard coverage for Arrays and Stacks. Learning Path shows the learning links
 beside MCQ activities; opening a link records no completion or mastery evidence.
 The `learning_link` resource type is excluded from adaptive activity selection,
 so these links do not replace executable MCQ practice. See

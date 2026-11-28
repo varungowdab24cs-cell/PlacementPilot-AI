@@ -80,13 +80,13 @@ participates in the unchanged mastery formula.
 
 ## Curated catalog and verification
 
-Twelve distinct records use stable dataset IDs and explicit subject/topic names,
+Fourteen distinct records use stable dataset IDs and explicit subject/topic names,
 not numeric IDs. LeetCode labels below were checked on the official statement.
 CodeChef normalized labels are editorial estimates, not CodeChef ratings or
 claims of equivalence with LeetCode. No CodeChef rating is asserted. Descriptions
 are original short metadata; full statements are not copied.
 
-On 2026-11-25, all twelve official URLs were opened. Six LeetCode pages exposed
+On 2026-11-25, the original twelve official URLs were opened. Six LeetCode pages exposed
 title, difficulty, and statement content and were reviewed for the mapped topic.
 CodeChef pages exposed titles but only a JavaScript-required shell; its public
 metadata API returned HTTP 403. Their statement availability and topic mapping
@@ -108,10 +108,13 @@ that submissions/judging are accessible without an external account.
 | codechef | Python Programming / Loops | [Chef and Notebooks](https://www.codechef.com/problems/CNOTE) | easy / editorial; platform rating unknown | 2026-11-25 / Title only; statement unverified (JS required) |
 | codechef | Data Structures / Stacks | [Compilers and Parsers](https://www.codechef.com/problems/COMPILER) | medium / editorial; platform rating unknown | 2026-11-25 / Title only; statement unverified (JS required) |
 | codechef | Data Structures / Arrays | [Chef and Rainbow Array](https://www.codechef.com/problems/RAINBOWA) | medium / editorial; platform rating unknown | 2026-11-25 / Title only; statement unverified (JS required) |
+| leetcode | Data Structures / Arrays | [Trapping Rain Water](https://leetcode.com/problems/trapping-rain-water/) | hard / Hard platform label | 2026-11-27 / Content verified (historical dataset record) |
+| leetcode | Data Structures / Stacks | [Largest Rectangle in Histogram](https://leetcode.com/problems/largest-rectangle-in-histogram/) | hard / Hard platform label | 2026-11-27 / Content verified (historical dataset record) |
 
 This catalog covers Loops, Arrays, and Stacks only. It intentionally does not force
-unrelated coding problems into Functions, Percentages, or Ratios. There is no hard
-content in this initial dataset; Strong recommendations disclose a fallback.
+unrelated coding problems into Functions, Percentages, or Ratios. LeetCode Hard
+coverage is available for Arrays and Stacks. Other missing automatic difficulties
+still use the existing disclosed fallback; explicit filters remain strict.
 Loops currently has only CodeChef easy coverage; other gaps remain honest empty
 states or disclosed automatic difficulty fallbacks.
 
@@ -148,7 +151,7 @@ submit and never send merely because a link opens or a page reruns.
 
 ## Safe setup and start (PowerShell from project root)
 
-Fresh demo creation includes 72 MCQs, 12 learning links, and 12 coding problems in
+Fresh demo creation includes 72 MCQs, 12 learning links, and 14 coding problems in
 one explicit transaction, without synthetic history. Choose a NEW absolute file:
 
 ```powershell
@@ -211,10 +214,14 @@ or third-party judging availability.
 
 ## Current snapshot clarification — 2026-11-28
 
-Committed HEAD contains twelve coding problems; two local-only LeetCode Hard
-additions make fourteen in the working copy. Their coverage and historical
-verification notes remain local work, not clean-clone guarantees. The manual
-rehearsal launchers are untracked, working-copy-only helpers and may apply a
+The curated catalog contains fourteen coding problems, including Trapping Rain
+Water (Arrays / Hard) and Largest Rectangle in Histogram (Stacks / Hard).
+Their dataset verification date is 2026-11-27; this packaging pass did not recheck
+external sites. Verification is point-in-time, not a permanent availability guarantee.
+For an earlier twelve-problem catalog, use the explicit preview/apply loader above:
+two records are added when existing metadata matches. Existing records and student
+history are preserved; conflicts abort without overwriting records.
+The manual rehearsal launchers are untracked, working-copy-only helpers and may apply a
 loader to an existing database or enable configured AI. Prefer the committed
 commands in [current setup](current_setup.md), which also documents accepted
 CodeChef presentation differences and partial browser-verification limits.
