@@ -16,8 +16,8 @@ const sessions:StudentSession[]=[];
 afterEach(()=>{sessions.forEach(s=>s.logout());sessions.length=0;});
 function session(){const s=new StudentSession();s.authenticate('synthetic',3600);sessions.push(s);return s;}
 function mount(s=session(),route='/coding-practice'){render(<StrictMode><MemoryRouter initialEntries={[route]}><App session={s}/></MemoryRouter></StrictMode>);return s;}
-function backend(options:{empty?:boolean;readFailure?:boolean;postFailure?:number|'lost'|'malformed';history?:CodingRecord[]}={}){
-  const records=[...(options.history||[])];const catalog=options.empty?[]:[problem,chef];
+function backend(options:{empty?:boolean;readFailure?:boolean;postFailure?:number|'lost'|'malformed';history?:CodingRecord[];hard?:boolean}={}){
+  const records=[...(options.history||[])];const catalog=options.empty?[]:[problem,chef,...(options.hard?[{...problem,id:23,title:'Synthetic Hard array problem',difficulty:'hard' as const,platform_difficulty:'Hard'}]:[])];
   const fetcher=vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
     const u=new URL(String(input),'http://test.local');const p=u.pathname;
     if(p==='/api/students/me')return json(student);
@@ -62,6 +62,23 @@ it('keeps legacy Codeforces metadata in owned history but out of discovery and r
   expect(reports(b.fetcher)).toHaveLength(0);
 });
 
+it('reports incompatible filter resets when switching from LeetCode Hard to CodeChef',async()=>{
+  const b=backend({hard:true});mount();await card();
+  await userEvent.selectOptions(screen.getByLabelText('Platform'),'leetcode');
+  await userEvent.selectOptions(screen.getByLabelText('Topic'),'3');
+  await userEvent.selectOptions(screen.getByLabelText('Difficulty'),'hard');
+  expect(await screen.findByRole('article',{name:'Synthetic Hard array problem'})).toBeVisible();
+  await userEvent.selectOptions(screen.getByLabelText('Platform'),'codechef');
+  expect(await screen.findByRole('article',{name:chef.title})).toBeVisible();
+  expect(screen.getByLabelText('Topic')).toHaveValue('');
+  expect(screen.getByLabelText('Difficulty')).toHaveValue('');
+  expect(screen.getByText(/Topic reset to All topics/)).toHaveTextContent('Difficulty reset to Automatic');
+  expect(screen.getByRole('option',{name:'Hard'})).toBeDisabled();
+  expect(screen.getByRole('option',{name:'Data Structures / Arrays'})).toBeDisabled();
+  expect(screen.queryByText(/No coding problems match/)).not.toBeInTheDocument();
+  expect(reports(b.fetcher)).toHaveLength(0);
+});
+
 it('uses subject-qualified topics, supported platforms and automatic/explicit difficulty query contracts',async()=>{
   const b=backend();mount();await card();
   expect(screen.getByRole('option',{name:'Data Structures / Arrays'})).toBeInTheDocument();
@@ -71,9 +88,9 @@ it('uses subject-qualified topics, supported platforms and automatic/explicit di
   expect(String(first[0])).not.toContain('difficulty=');
   await userEvent.selectOptions(screen.getByLabelText('Platform'),'leetcode');
   await userEvent.selectOptions(screen.getByLabelText('Topic'),'3');
-  await userEvent.selectOptions(screen.getByLabelText('Difficulty'),'hard');
-  await screen.findByText(/No coding problems match/);
-  expect(String(b.fetcher.mock.calls.filter(([u])=>String(u).includes('/recommendations?')).at(-1)![0])).toContain('platform=leetcode&difficulty=hard&topic_id=3');
+  expect(screen.getByRole('option',{name:'Hard'})).toBeDisabled();
+  await userEvent.selectOptions(screen.getByLabelText('Difficulty'),'easy');
+  await waitFor(()=>expect(String(b.fetcher.mock.calls.filter(([u])=>String(u).includes('/recommendations?')).at(-1)![0])).toContain('platform=leetcode&difficulty=easy&topic_id=3'));
   expect(reports(b.fetcher)).toHaveLength(0);
 });
 it('renders backend metadata, safe links and literal descriptions without recording an outcome',async()=>{
@@ -81,10 +98,15 @@ it('renders backend metadata, safe links and literal descriptions without record
   const a=within(c).getByRole('link',{name:/Open problem/});
   expect(a).toHaveAttribute('href',problem.official_url);expect(a).toHaveAttribute('rel','noopener noreferrer');expect(a).toHaveAttribute('target','_blank');
   expect(screen.getByText(chef.recommendation_reason!)).toBeVisible();
-  expect(screen.getByText(/Provisional CodeChef listing/)).toBeVisible();
+  expect(screen.getByText('Read the full problem statement on CodeChef.')).toBeVisible();
+  expect(screen.queryByText(/Provisional CodeChef listing/)).not.toBeInTheDocument();
+  const chefCard=screen.getByRole('article',{name:chef.title});
+  expect(within(chefCard).getByText(/Page title checked; full statement not reviewed/)).not.toBeVisible();
+  await userEvent.click(within(chefCard).getByText('Problem details'));
+  expect(within(chefCard).getByText(/Page title checked; full statement not reviewed/)).toBeVisible();
   expect(screen.getByText(/Previously self-reported solved/)).toBeVisible();
   expect(screen.getByText(/Coverage fallback/)).toBeVisible();
-  await userEvent.click(within(c).getByText('Description and difficulty provenance'));
+  await userEvent.click(within(c).getByText('Problem details'));
   expect(within(c).getByText(problem.description!)).toBeVisible();expect(c.querySelector('img')).toBeNull();
   await userEvent.click(a);expect(reports(b.fetcher)).toHaveLength(0);
 });
@@ -103,7 +125,7 @@ it('records an explicit self-reported outcome once and refreshes real history/st
   await waitFor(()=>expect(screen.getByText(/1 unverified records/)).toBeVisible());
   expect(screen.getByText(/120s self-reported time/)).toBeVisible();
   expect(reports(b.fetcher)).toHaveLength(1);expect(JSON.parse(reports(b.fetcher)[0][1]!.body as string)).toEqual({outcome:'solved',solving_time_seconds:120});
-  await userEvent.selectOptions(screen.getByLabelText('Difficulty'),'hard');await screen.findByText(/No coding problems match/);
+  await userEvent.selectOptions(screen.getByLabelText('Platform'),'codechef');await screen.findByRole('article',{name:chef.title});
   expect(screen.getByText(problem.title,{selector:'strong'})).toBeVisible();
 });
 it.each(['lost','malformed'] as const)('preserves and pauses uncertain %s reports even after a matching history refresh',async postFailure=>{
@@ -204,4 +226,30 @@ it('does not render late recommendation data after explicit logout',async()=>{
   await screen.findByRole('heading',{name:'Coding practice',level:1});
   await act(async()=>{s.logout();resolve([problem]);});
   expect(await screen.findByRole('heading',{name:'Welcome back'})).toBeVisible();expect(screen.queryByRole('article')).not.toBeInTheDocument();
+});
+
+
+it('resets an incompatible difficulty when changing topic without changing platform',async()=>{
+  const b=backend({hard:true});mount();await card();
+  await userEvent.selectOptions(screen.getByLabelText('Difficulty'),'hard');
+  await screen.findByRole('article',{name:'Synthetic Hard array problem'});
+  await userEvent.selectOptions(screen.getByLabelText('Topic'),'4');
+  expect(await screen.findByRole('article',{name:chef.title})).toBeVisible();
+  expect(screen.getByLabelText('Platform')).toHaveValue('');
+  expect(screen.getByLabelText('Difficulty')).toHaveValue('');
+  expect(screen.getByText(/Difficulty reset to Automatic because.*this topic/)).toBeVisible();
+  expect(screen.getByRole('option',{name:'Hard'})).toBeDisabled();
+  expect(reports(b.fetcher)).toHaveLength(0);
+});
+
+it('disables a platform absent from the loaded catalog without writing',async()=>{
+  const b=backend();const original=b.fetcher.getMockImplementation()!;
+  b.fetcher.mockImplementation(async(input,init)=>{
+    if(new URL(String(input),'http://test.local').pathname==='/api/dsa/problems')return json([problem]);
+    return original(input,init);
+  });
+  mount();await card();
+  expect(screen.getByRole('option',{name:'CodeChef'})).toBeDisabled();
+  expect(screen.getByRole('option',{name:'LeetCode'})).not.toBeDisabled();
+  expect(reports(b.fetcher)).toHaveLength(0);
 });

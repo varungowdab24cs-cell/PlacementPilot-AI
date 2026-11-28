@@ -13,6 +13,7 @@ function timestamp(value:string){
 }
 export function CodingPractice(){
   const {session}=useSession();const {state}=useCoding();const [refresh,setRefresh]=useState(0);
+  const [filterNotice,setFilterNotice]=useState('');
   const [platform,setPlatform]=useState('');const [difficulty,setDifficulty]=useState('');const [topic,setTopic]=useState('');
   const catalogLoad=useCallback((signal:AbortSignal)=>session.codingCatalog(signal),[session]);
   const catalog=useResource(catalogLoad,refresh);
@@ -21,6 +22,19 @@ export function CodingPractice(){
   },signal),[session,platform,difficulty,topic]);
   const recommendations=useResource(recommendationsLoad,refresh+state.revision);
   const topics=[...new Map((catalog.data||[]).map(p=>[p.topic_id,{id:p.topic_id,name:`${p.subject_name} / ${p.topic_name}`}])).values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const available=(p:string,t:string)=>(catalog.data||[]).filter(row=>(!p||row.platform===p)&&(!t||row.topic_id===Number(t)));
+  function changePlatform(next:string){
+    let nextTopic=topic;
+    const notices:string[]=[];
+    if(catalog.data&&topic&&!available(next,topic).length){nextTopic='';setTopic('');notices.push('Topic reset to All topics because it has no loaded problems on this platform.');}
+    if(catalog.data&&difficulty&&!available(next,nextTopic).some(row=>row.difficulty===difficulty)){setDifficulty('');notices.push('Difficulty reset to Automatic because the selected difficulty has no loaded problems for these filters.');}
+    setPlatform(next);setFilterNotice(notices.join(' '));
+  }
+  function changeTopic(next:string){
+    if(catalog.data&&difficulty&&!available(platform,next).some(row=>row.difficulty===difficulty)){setDifficulty('');setFilterNotice('Difficulty reset to Automatic because the selected difficulty has no loaded problems for this topic.');}
+    else setFilterNotice('');
+    setTopic(next);
+  }
   const paused=Object.values(state.drafts).filter(d=>d.phase==='uncertain'||d.phase==='sending');
   return <><div className="heading-row"><PageTitle title="Coding practice" description="Choose an official problem. Record your experience separately." />
     <button className="button secondary" onClick={()=>setRefresh(v=>v+1)} disabled={catalog.loading||recommendations.loading}>Refresh problems</button></div>
@@ -30,10 +44,12 @@ export function CodingPractice(){
       {paused.map(d=><div key={d.problem.id} className="coding-pending"><strong>{d.problem.title}</strong><p>{d.phase==='sending'?'Saving report…':d.message}</p>
         <p className="help-text">Retained report: {labels[d.outcome]} · {d.seconds.trim()===''?'time unavailable':`${d.seconds} reported seconds`}</p></div>)}</Card>}
     <Card title="Recommended problems"><div className="assessment-filters">
-      <div className="field"><label htmlFor="coding-platform">Platform</label><select id="coding-platform" value={platform} onChange={e=>setPlatform(e.target.value)}><option value="">All platforms</option>{discoveryPlatforms.map(p=><option key={p} value={p}>{labels[p]}</option>)}</select></div>
-      <div className="field"><label htmlFor="coding-topic">Topic</label><select id="coding-topic" value={topic} onChange={e=>setTopic(e.target.value)}><option value="">All topics</option>{topics.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></div>
-      <div className="field"><label htmlFor="coding-difficulty">Difficulty</label><select id="coding-difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)}><option value="">Automatic</option>{['easy','medium','hard'].map(d=><option key={d} value={d}>{enumLabel(d)}</option>)}</select></div>
-    </div><p className="help-text">{difficulty?`Explicit ${difficulty} overrides automatic difficulty; no difficulty fallback is applied.`:'Automatic difficulty and ranking come from your backend topic evidence.'}</p>
+      <div className="field"><label htmlFor="coding-platform">Platform</label><select id="coding-platform" value={platform} onChange={e=>changePlatform(e.target.value)}><option value="">All platforms</option>{discoveryPlatforms.map(p=><option key={p} value={p} disabled={Boolean(catalog.data)&&!available(p,'').length}>{labels[p]}</option>)}</select></div>
+      <div className="field"><label htmlFor="coding-topic">Topic</label><select id="coding-topic" value={topic} onChange={e=>changeTopic(e.target.value)}><option value="">All topics</option>{topics.map(t=><option key={t.id} value={t.id} disabled={Boolean(catalog.data)&&!available(platform,String(t.id)).length}>{t.name}</option>)}</select></div>
+      <div className="field"><label htmlFor="coding-difficulty">Difficulty</label><select id="coding-difficulty" value={difficulty} onChange={e=>{setDifficulty(e.target.value);setFilterNotice('');}}><option value="">Automatic</option>{['easy','medium','hard'].map(d=><option key={d} value={d} disabled={Boolean(catalog.data)&&!available(platform,topic).some(row=>row.difficulty===d)}>{enumLabel(d)}</option>)}</select></div>
+    </div><p className="help-text">Disabled choices have no loaded problems in the current catalog. Platform and topic changes may reset incompatible filters; any reset is reported below.</p>
+      {filterNotice&&<Status>{filterNotice}</Status>}
+      <p className="help-text">{difficulty?`Explicit ${difficulty} overrides automatic difficulty; no difficulty fallback is applied.`:'Automatic difficulty and ranking come from your backend topic evidence.'}</p>
       {catalog.loading&&<Status>Loading coding catalog…</Status>}
       {catalog.error&&<Status error>Coding catalog unavailable: {catalog.error} Use Refresh problems. This is not an empty catalog.</Status>}
       {catalog.data?.length===0&&<Status>The external coding catalog is empty. An administrator must load curated problems. History remains available above.</Status>}
@@ -55,12 +71,12 @@ function ProblemCard({problem:p}:{problem:CodingProblem}){
     {p.self_reported_solved&&<strong className="coding-badge">Previously self-reported solved · review (unverified)</strong>}
     {p.coverage_fallback&&<Status>Coverage fallback · preferred {p.preferred_difficulty||'difficulty unavailable'}. See the backend reason below.</Status>}
     <p className="coding-reason">{p.recommendation_reason||'Recommendation reason unavailable.'}</p>
-    {p.verification_status==='title_only_js_required'&&<div className="coding-warning"><Status>Provisional CodeChef listing: official page title checked; statement access needs JavaScript and has not been verified. Check the statement before attempting.</Status></div>}
+    {p.verification_status==='title_only_js_required'&&<p className="help-text">Read the full problem statement on CodeChef.</p>}
     <a className="button primary" href={p.official_url} target="_blank" rel="noopener noreferrer">Open problem<span className="visually-hidden">: {p.title} (new tab)</span> ↗</a>
-    <details><summary>Description and difficulty provenance</summary>
+    <details><summary>Problem details</summary>
       <p className="literal-content">{p.description||'No description is available.'}</p>
       <p>{p.difficulty_source==='editorial'?'Difficulty is an editorial normalized estimate, not a platform rating or cross-platform equivalence.':p.difficulty_source==='platform_label'?`Platform difficulty: ${p.platform_difficulty||'unavailable'}. The normalized label retains that platform label.`:'Legacy normalized difficulty; original provenance is unavailable.'}</p>
-      <p className="help-text">Verification: {p.verification_status||'unavailable'}{p.verified_on?` · ${p.verified_on}`:''}. Availability can change; this is not external submission verification.</p>
+      <p className="help-text">Verification: {p.verification_status==='title_only_js_required'?'Page title checked; full statement not reviewed':p.verification_status==='content_verified'||p.verification_status==='statement_reviewed'?'Problem statement reviewed':'Listing check details unavailable'}{p.verified_on?` · ${p.verified_on}`:''}. Availability can change; this is not external submission verification.</p>
     </details>
     <form onSubmit={submit} aria-label={`Report outcome for ${p.title}`}><fieldset disabled={phase!=='editing'}><legend>Self-reported outcome (unverified)</legend><div className="coding-report-fields">
       <div className="field"><label htmlFor={`outcome-${p.id}`}>Outcome for {p.title}</label><select id={`outcome-${p.id}`} value={draft?.outcome||'attempted'} onChange={e=>workspace.edit(p,{outcome:e.target.value as Outcome})}>{outcomes.map(o=><option value={o} key={o}>{labels[o]}</option>)}</select></div>

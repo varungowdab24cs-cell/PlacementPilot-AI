@@ -108,7 +108,9 @@ def render() -> None:
             else:
                 st.caption("Legacy normalized difficulty; original difficulty provenance is unavailable.")
             if problem.verification_status == 'title_only_js_required':
-                st.warning("Official page title checked; statement access needs JavaScript and has not been verified. Check the problem before attempting it.")
+                st.caption("Read the full problem statement on CodeChef.")
+                with st.expander("Listing details"):
+                    st.caption("Page title checked; full statement not reviewed.")
             st.link_button("Open problem", str(problem.official_url), key=f"dsa_open_{problem.id}")
             with st.form(f"problem_{problem.id}_form"):
                 outcome = st.selectbox("Self-reported outcome", ["attempted", "solved", "need_help", "skipped"], key=f"outcome_{problem.id}")

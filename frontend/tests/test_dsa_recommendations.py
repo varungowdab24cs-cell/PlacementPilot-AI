@@ -55,6 +55,9 @@ def test_named_topics_reason_link_and_no_writes_on_render():
         assert any('starting recommendation' in item.value for item in page.markdown)
         assert any('editorial normalized estimate' in item.value for item in page.caption)
         assert page.dataframe[0].value.iloc[0]['Verified'] == 'No'
+        assert any(item.value == 'Read the full problem statement on CodeChef.' for item in page.caption)
+        assert any(item.label == 'Listing details' for item in page.expander)
+        assert any(item.value == 'Page title checked; full statement not reviewed.' for item in page.caption)
         page.run()
     assert all(call[0]=='GET' for call in api.calls)
 

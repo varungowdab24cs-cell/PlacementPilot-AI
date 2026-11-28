@@ -55,6 +55,15 @@ ties prefer the easier level. The response and UI disclose the preferred level,
 actual level, and coverage-fallback reason. Topics without any eligible content
 produce no recommendation, rather than substitute another topic.
 
+React disables platform/topic/difficulty choices with no matching loaded catalog
+content. Changing platform or topic resets an incompatible topic/difficulty to
+All topics/Automatic with a visible explanation; supported explicit difficulties
+still reach the backend unchanged. These controls do not change backend ranking
+or automatic-difficulty policy. Streamlit retains its existing filter behavior.
+Both frontends show "Read the full problem statement on CodeChef" beside
+provisional listings, with the historical statement-review limitation in
+expandable details. Reading/filtering/opening links records no practice outcome.
+
 A problem with any persisted solved outcome for this student is treated as
 previously self-reported solved, even if a later outcome differs. Unsolved eligible
 matches rank first globally; solved matches follow as clearly labelled review
@@ -203,8 +212,12 @@ benchmark/MCQ practice journey. Do not seed fabricated mastery/history.
 
 Register/sign in as a new synthetic student on the new DB, open DSA practice,
 and confirm easy starting recommendations and named topic filters. Select
-CodeChef, then LeetCode, and verify platforms remain strict. Select hard to see
-an honest empty state while practice history stays visible. Open a problem and
+CodeChef, then LeetCode, and verify platforms remain strict. In React, select
+LeetCode / Arrays / Hard, then switch to CodeChef: the unavailable Hard choice
+is disabled and its reset to Automatic is explained. In Streamlit, an explicit
+Hard filter without matching content still gives an honest empty state. Practice
+history remains visible. Expand a CodeChef listing to inspect its verification
+qualification. Open a problem and
 return; statistics should not change. Save one explicit self-reported outcome,
 refresh history, and check its unverified label. Revisit after genuine assessments
 to inspect the corresponding evidence-based policy reason. Review CodeChef

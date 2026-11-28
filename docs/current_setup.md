@@ -137,10 +137,11 @@ working provider/network access. Offline tutoring failures must retain drafts;
 core preparation does not require live AI. Historical local saved replies are
 not current provider/model/quota/latency verification.
 
-The accepted working-copy CodeChef presentation is concise: "Read the full
-problem statement on CodeChef", with detailed verification in the disclosure.
-HEAD still contains the older prominent provisional warning. This guide does
-not request its restoration. Neither version proves all statements were reviewed.
+React and Streamlit use concise CodeChef guidance: "Read the full problem
+statement on CodeChef", with the historical verification qualification inside
+expandable details. This does not establish that all statements were reviewed.
+React disables choices absent from the loaded catalog and reports compatible
+filter resets when platform/topic changes invalidate a selection.
 
 Historical verification sections in feature docs describe their named stages and
 rehearsals; their counts are not current results. The latest verification pass
