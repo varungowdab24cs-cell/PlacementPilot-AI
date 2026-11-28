@@ -4,8 +4,9 @@ This migration adds protected `/assessments` navigation, setup, answering,
 submission recovery, complete result review, and dashboard-history reopening.
 Learning Path and linked MCQ practice are now supported by the same workspace;
 see [LEARNING_PATH.md](LEARNING_PATH.md). Coding Practice is available separately; see [CODING_PRACTICE.md](CODING_PRACTICE.md).
-AI Tutor is available separately; see [AI_TUTOR.md](AI_TUTOR.md). Detailed analytics
-and news remain outside this stage. Streamlit remains working. FastAPI scoring, transactions,
+AI Tutor and analytics are available separately; see [AI_TUTOR.md](AI_TUTOR.md)
+and [ANALYTICS.md](ANALYTICS.md). News remains outside this stage. Streamlit
+remains working. FastAPI scoring, transactions,
 ownership, adaptive formulas, and idempotency were not changed.
 
 ## State and request rules

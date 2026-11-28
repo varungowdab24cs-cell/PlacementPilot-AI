@@ -14,7 +14,7 @@ an LLM.
   schemas, services, core configuration, authentication, database access, and
   SQLAlchemy models.
 - **Frontend:** React student workspace in `frontend_web/` with assessments,
-  learning paths, coding practice and AI Tutor. React analytics is local-only; the Streamlit
+  learning paths, coding practice, AI Tutor and analytics. The Streamlit
   interface in `frontend/` is retained for compatibility.
 - **Data:** Curated questions and learning resources in `data/`.
 - **Assessment engine:** Assessment sessions are represented by authenticated
@@ -189,6 +189,6 @@ sign-in, an owned dashboard, profile editing, and benchmark assessments with
 submission recovery and result review, plus Learning Path MCQ Start/Resume/Review
 and curated topic-learning links, plus Coding Practice with official problem links
 and self-reported outcomes, plus AI Tutor conversations and draft recovery.
-React and Streamlit are separate supported interfaces; Streamlit retains analytics
-in committed HEAD. React analytics and presentation updates are working-copy-only. See [frontend_web/README.md](frontend_web/README.md)
+React and Streamlit are separate supported interfaces; React provides the listed
+workflows, including analytics. See [frontend_web/README.md](frontend_web/README.md)
 for installation, isolated rehearsal startup, authentication limits, and checks.

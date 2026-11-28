@@ -1,8 +1,8 @@
 # React frontend — student workspace
 
 This React student workspace lives alongside the retained Streamlit interface.
-Committed React routes cover the preparation workflows listed below; detailed
-React analytics exists only in the current working copy. Nothing here replaces FastAPI, SQLite, JWTs,
+React routes cover the preparation workflows listed below, including analytics.
+Nothing here replaces FastAPI, SQLite, JWTs,
 deterministic scoring, atomic assessment recovery, practice resume, or the
 adaptive/resource/coding services. Runtime requests use the real FastAPI API;
 synthetic responses exist only under `src/test`.
@@ -17,10 +17,9 @@ contracts, failure guarantees and AI-disabled rehearsal commands. See [CODING_PR
 for coding contracts, uncertainty limits and rehearsal commands. See [LEARNING_PATH.md](LEARNING_PATH.md)
 for the current practice stage and rehearsal. See
 [ASSESSMENTS.md](ASSESSMENTS.md) for that migration and its separate rehearsal.
-Working-copy-only detailed analytics is available at `/analytics`, including saved assessment answer
+Detailed analytics is available at `/analytics`, including saved assessment answer
 coverage, mastery components, snapshots, experiment pre/post scores and coding
-counts. `ANALYTICS.md` and its implementation are untracked local files, absent
-from a clean HEAD checkout. Tech News remains a future improvement;
+counts; see [ANALYTICS.md](ANALYTICS.md). Tech News remains a future improvement;
 there is no existing news screen or API to migrate.
 An optional, labelled new-tab link opens a separately configured legacy app.
 
@@ -210,6 +209,8 @@ fixtures. The later assessment migration verified a real 75% benchmark and
 refreshed dashboard/history in its own new database; see ASSESSMENTS.md. No
 assessment results were fabricated in either rehearsal database.
 
-Committed React supports the listed preparation workflows; React analytics is
-uncommitted. Streamlit remains supported, including analytics. Neither interface
-choice switches production deployment or adds Tech News.
+React supports the listed preparation workflows, including analytics. Account
+logout and profile controls cover the student-facing legacy Settings actions;
+backend connection configuration stays in server configuration. Streamlit is
+retained for compatibility. This does not switch a production deployment or
+add news.

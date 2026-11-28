@@ -32,6 +32,6 @@ export function safeExternalLink(value: unknown): string | null {
 export function LegacyLink() {
   const url = safeExternalLink(import.meta.env.VITE_LEGACY_APP_URL);
   return <aside className="legacy-note"><div><strong>Keep your preparation moving</strong>
-    <p>Detailed analytics remain in the existing Streamlit app. Assessments, MCQ learning paths, coding practice, and AI Tutor are available here. Sign in there separately.</p></div>
+    <p>Assessments, MCQ learning paths, coding practice, AI tutor, and analytics are available here. The optional existing app requires a separate sign-in.</p></div>
     {url && <a className="button secondary" href={url} target="_blank" rel="noopener noreferrer">Open existing preparation app <span aria-hidden="true">↗</span></a>}</aside>;
 }

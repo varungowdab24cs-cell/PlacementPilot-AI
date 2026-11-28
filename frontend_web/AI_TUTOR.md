@@ -3,7 +3,7 @@
 Protected `/ai-tutor` reuses FastAPI conversation ownership, message persistence
 and provider integration. It adds no provider, dependency, streaming, RAG, upload,
 voice, scoring or backend idempotency. Tutor guidance does not change official
-scores. Streamlit remains available; detailed analytics and news are not migrated.
+scores. Streamlit remains available for compatibility; news is not migrated.
 
 ## Existing API and interface
 

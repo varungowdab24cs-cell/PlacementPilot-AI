@@ -1,3 +1,4 @@
+import { Analytics } from './pages/Analytics';
 import { TutorPage } from './pages/TutorPage';
 import { CodingPractice } from './pages/CodingPractice';
 import { LearningPathPage } from './pages/LearningPath';
@@ -23,7 +24,7 @@ export function App({ session }: { session: StudentSession }) {
     <Route path="/" element={<Navigate to="/dashboard" replace />} />
     <Route path="/sign-in" element={<AuthPage key="sign-in" />} />
     <Route path="/register" element={<AuthPage key="register" register />} />
-    <Route element={<Protected />}><Route path="/ai-tutor" element={<TutorPage />} /><Route path="/coding-practice" element={<CodingPractice />} /><Route path="/learning-path" element={<LearningPathPage />} /><Route path="/dashboard" element={<Dashboard />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/assessments" element={<Assessments />} /></Route>
+    <Route element={<Protected />}><Route path="/analytics" element={<Analytics />} /><Route path="/ai-tutor" element={<TutorPage />} /><Route path="/coding-practice" element={<CodingPractice />} /><Route path="/learning-path" element={<LearningPathPage />} /><Route path="/dashboard" element={<Dashboard />} /><Route path="/profile" element={<ProfilePage />} /><Route path="/assessments" element={<Assessments />} /></Route>
     <Route path="*" element={<UnknownPage />} />
   </Routes></AuthProvider>;
 }
