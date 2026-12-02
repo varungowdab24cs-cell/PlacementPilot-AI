@@ -113,7 +113,8 @@ it('renders literal multiline content, clears answers, and preserves association
 it('allows all-unanswered submission and reviews every assessed question without timing',async () => {
   const {fetcher} = backend(); mount(); await start(); await userEvent.click(screen.getByRole('button',{name:'Submit assessment'}));
   expect(await screen.findByText('0%',{selector:'.result-score'})).toBeInTheDocument();
-  expect(screen.getByRole('heading',{name:'Assessment result · attempt 8'})).toHaveFocus();
+  expect(screen.getByRole('heading',{name:'Benchmark result · attempt 8'})).toHaveFocus();
+  expect(screen.getByText('Benchmark submissions regenerate recommendations and your learning path from saved evidence.')).toBeVisible();
   expect(screen.getByText('0 correct / 2 assessed questions')).toBeInTheDocument();
   const review = screen.getByRole('region',{name:'Complete question review'});
   expect(within(review).getAllByRole('heading',{level:2})).toHaveLength(2);
@@ -130,7 +131,7 @@ it('recovers a lost HTTP response with a result GET and refreshes dashboard/hist
   await userEvent.click(screen.getByRole('link',{name:'Return to dashboard'}));
   expect(await screen.findByText('1 correct / 2 assessed questions')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('link',{name:'Saved benchmark'}));
-  expect(await screen.findByRole('heading',{name:'Assessment result · attempt 8'})).toBeInTheDocument();
+  expect(await screen.findByRole('heading',{name:'Benchmark result · attempt 8'})).toBeInTheDocument();
 });
 
 it('retains an unresolved payload, locks editing, and retries exactly the same body',async () => {

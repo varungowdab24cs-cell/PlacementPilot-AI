@@ -57,6 +57,17 @@ it('shows no-path benchmark guidance and performs no writes on read', async()=>{
   expect(await screen.findByRole('link',{name:'Go to assessments'})).toHaveAttribute('href','/assessments');
   expect(posts(b.fetcher)).toHaveLength(0);
 });
+it('explains practice versus benchmark updates and refreshes the saved path with reads only',async()=>{
+  const b=backend();mount();
+  await screen.findByRole('button',{name:'Start practice'});
+  const refresh=screen.getByRole('button',{name:'Refresh path'});
+  expect(refresh).toHaveAccessibleDescription('Refresh path reloads your saved path; it does not generate new recommendations.');
+  expect(screen.getByText(/Completing path practice updates topic evidence and completion progress/)).toHaveTextContent('Submit a new benchmark to regenerate recommendations and your learning path.');
+  const reads=b.fetcher.mock.calls.filter(([url])=>url==='/api/adaptive/learning-path').length;
+  await userEvent.click(refresh);
+  await waitFor(()=>expect(b.fetcher.mock.calls.filter(([url])=>url==='/api/adaptive/learning-path').length).toBeGreaterThan(reads));
+  expect(posts(b.fetcher)).toHaveLength(0);
+});
 it('shows retired empty focus without first-use or mastery claims and only reads', async()=>{
   const b=backend();
   const fallback=b.fetcher.getMockImplementation()!;
@@ -74,6 +85,7 @@ it('starts, retains answers and position on navigation, resumes, completes and r
   const b=backend();mount();
   await userEvent.click(await screen.findByRole('button',{name:'Start practice'}));
   expect(await screen.findByRole('heading',{name:'Practice',level:1})).toBeVisible();
+  expect(screen.getByText(/Completing this practice updates topic evidence and path completion progress/)).toBeVisible();
   expect(screen.getByRole('button',{name:'Submit practice'})).toBeDisabled();
   await userEvent.click(screen.getByRole('radio',{name:/Option 1/}));
   await userEvent.click(screen.getByRole('button',{name:'Next question'}));
@@ -83,11 +95,12 @@ it('starts, retains answers and position on navigation, resumes, completes and r
   expect(screen.getByText(/1 answered.*1 unanswered/)).toBeVisible();
   await userEvent.click(screen.getByRole('radio',{name:/Option 1/}));
   await userEvent.click(screen.getByRole('button',{name:'Submit practice'}));
-  expect(await screen.findByRole('heading',{name:'Practice result · attempt 8'})).toBeVisible();
+  expect(await screen.findByRole('heading',{name:'Learning-path practice result · attempt 8'})).toBeVisible();
+  expect(screen.getByText(/This practice updated topic evidence and path completion progress/)).toHaveTextContent('Submit a new benchmark to regenerate recommendations and your learning path.');
   await userEvent.click(screen.getByRole('link',{name:'Return to learning path'}));
   expect(await screen.findByText('1 / 1 activities complete')).toBeVisible();
   await userEvent.click(screen.getByRole('button',{name:'Review result'}));
-  expect(await screen.findByRole('heading',{name:'Practice result · attempt 8'})).toBeVisible();
+  expect(await screen.findByRole('heading',{name:'Learning-path practice result · attempt 8'})).toBeVisible();
   expect(posts(b.fetcher)).toHaveLength(2);
 });
 it('refreshes persisted state after uncertain start before offering Resume without repeating writes',async()=>{
