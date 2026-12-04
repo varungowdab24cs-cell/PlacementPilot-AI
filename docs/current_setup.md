@@ -152,3 +152,7 @@ React screenshots at 390 × 844 support the visible layouts only. Still pending:
 empty-focus reload/sign-in persistence; full browser account isolation for private
 history/drafts; mobile menu, lower coding controls and whole-page horizontal
 overflow. No complete interaction or live-provider sign-off is claimed.
+
+For explicit-path, read-only validated rehearsal startup, see
+[rehearsal startup](rehearsal_startup.md). The launcher no longer creates or
+loads a database implicitly; create a fresh database separately before use.
