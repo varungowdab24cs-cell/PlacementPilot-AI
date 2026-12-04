@@ -45,7 +45,8 @@ export function LearningPathPage() {
   const resources = useResource(loadLinks);
   const items = [...(activePath?.items || [])].sort((a,b) => Number(b.practice_state === 'in_progress') - Number(a.practice_state === 'in_progress') || a.position-b.position);
   return <><div className="heading-row"><PageTitle title="Your learning path" description="Learn a topic, then finish focused practice." />
-    <button className="button secondary" disabled={path.loading || state.busy} onClick={() => setRevision(v => v+1)}>Refresh path</button></div>
+    <button className="button secondary" aria-describedby="path-refresh-help" disabled={path.loading || state.busy} onClick={() => setRevision(v => v+1)}>Refresh path</button></div>
+    <p id="path-refresh-help" className="help-text">Refresh path reloads your saved path; it does not generate new recommendations.</p>
     {path.loading && <Status>Loading your learning path…</Status>}
     {path.error && <Status error>{path.error} Use Refresh path to try again.</Status>}
     {path.data === null && <Card title="Build your first path"><p>Complete a benchmark to establish topic evidence. Your path will appear here.</p><Link className="button primary" to="/assessments">Go to assessments</Link></Card>}
@@ -55,6 +56,7 @@ export function LearningPathPage() {
     {activePath && <><Card title={activePath.title}><div className="heading-row"><strong>{activePath.completed_items} / {activePath.total_items} activities complete</strong><span>{activePath.progress}%</span></div>
       <progress aria-label="Learning path completion" max={100} value={activePath.progress} />
       <p className="help-text">Completion means finishing practice. Correctness and estimated mastery are separate.</p></Card>
+      <p className="help-text">Completing path practice updates topic evidence and completion progress. Submit a new benchmark to regenerate recommendations and your learning path.</p>
       {items.some(i => i.practice_state === 'in_progress') && <Status>Unfinished practice appears first. Resume the same attempt; drafts stay separate during internal navigation. After reload or sign-in, unsaved selections are not retained.</Status>}
       {!items.length && <Status>No activities are available in this path. Try a benchmark or contact support.</Status>}
       <section className="path-list" aria-label="Learning path activities">{items.map(item => {

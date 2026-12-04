@@ -122,3 +122,77 @@ def test_adaptive_endpoints_use_assessment_and_practice_history() -> None:
     assert practice.status_code == 201
     assert practice.json()["mastery"]["practice_completion"] == 100
     assert updated_path.json()["completed_items"] >= 1
+
+
+def test_equal_overall_scores_produce_different_owned_paths_for_opposite_topic_strengths():
+    """Personalization follows sufficient topic evidence, not the overall score."""
+    with TestClient(app) as client:
+        def post(path, payload, *, headers=None, expected=201):
+            response = client.post(path, headers=headers, json=payload)
+            assert response.status_code == expected, (path, response.status_code)
+            return response.json()
+
+        subject = post("/subjects", {"name": "Synthetic independent topics"},
+                       headers=CATALOG_HEADERS)
+        topics = [post("/topics", {
+            "subject_id": subject["id"], "name": name,
+            "prerequisite_topic_id": None,
+        }, headers=CATALOG_HEADERS) for name in ("Loops", "Arrays")]
+        questions = [post("/questions", {
+            "topic_id": topic["id"], "prompt": f"Synthetic {topic['name']} check?",
+            "difficulty": "easy", "options": ["A", "B"], "correct_answer": "A",
+            "estimated_solving_time_seconds": 30,
+        }, headers=CATALOG_HEADERS) for topic in topics]
+        assessment = post("/assessments", {
+            "title": "Equal overall scores, opposite topic evidence",
+            "question_ids": [question["id"] for question in questions],
+        })
+        required_attempts = max(2, get_settings().mastery_minimum_assessment_attempts)
+        students = []
+        path_topics = []
+        expected_topics = []
+        for student_index in range(2):
+            email = f"opposite-{student_index}@example.com"
+            credentials = {"email": email, "password": "synthetic-opposite-password"}
+            post("/auth/register", {"full_name": f"Synthetic student {student_index}",
+                                    **credentials})
+            token = post("/auth/login", credentials, expected=200)["access_token"]
+            headers = {"Authorization": f"Bearer {token}"}
+            students.append(headers)
+            for _ in range(required_attempts):
+                attempt = post(f"/assessments/{assessment['id']}/start", {},
+                               headers=headers, expected=200)
+                result = post(f"/assessments/{attempt['attempt_id']}/submit", {
+                    "answers": [{"question_id": question["id"],
+                                 "selected_answer": "A" if index == student_index else "B"}
+                                for index, question in enumerate(questions)],
+                }, headers=headers, expected=200)
+                assert result["score"] == 50
+
+        # Read both owned paths after both students have supplied their evidence.
+        for student_index, headers in enumerate(students):
+            mastery = client.get("/adaptive/mastery", headers=headers)
+            assert mastery.status_code == 200
+            evidence = mastery.json()
+            assert evidence["observed_accuracy"] == 50
+            assert evidence["completed_attempts"] == required_attempts
+            by_topic = {row["topic_id"]: row for row in evidence["topics"]}
+            # Check fixture sufficiency before asserting recommendation/path IDs.
+            for index, topic in enumerate(topics):
+                row = by_topic[topic["id"]]
+                assert row["assessment_count"] >= required_attempts, row
+                assert row["is_sufficient"] is True, row
+                assert row["accuracy"] == (100 if index == student_index else 0)
+
+            path = client.get("/adaptive/learning-path", headers=headers)
+            assert path.status_code == 200
+            assert path.json()["status"] == "active"
+            actual = {item["topic_id"] for item in path.json()["items"]}
+            expected = {topics[1 - student_index]["id"]}
+            assert actual == expected, f"Student {student_index}: expected topic IDs {expected}, actual {actual}"
+            path_topics.append(actual)
+            expected_topics.append(expected)
+
+        assert path_topics[0] != path_topics[1], (
+            f"Expected opposite topic IDs {expected_topics}; actual paths {path_topics}"
+        )
