@@ -1,0 +1,194 @@
+[
+  {
+    "dataset_id": "binary-search-01",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "easy",
+    "prompt": "What property lets ascending binary search reliably discard one side when the midpoint value differs from the target?",
+    "options": [
+      "The values are all distinct.",
+      "The values are in nondecreasing order.",
+      "The array has an even number of values.",
+      "The target value is one of the first two entries."
+    ],
+    "correct_answer": "The values are in nondecreasing order.",
+    "explanation": "In nondecreasing order, every entry to the left of the middle is at most the middle value, and every entry to the right is at least it.",
+    "estimated_solving_time_seconds": 35
+  },
+  {
+    "dataset_id": "binary-search-02",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "easy",
+    "prompt": "A binary search starts with the inclusive zero-based index range [0, 6]. It uses mid = (low + high) // 2, where // is floor division. Which value does it inspect first in [4, 9, 15, 22, 31, 44, 58]?",
+    "options": [
+      "15",
+      "31",
+      "44",
+      "22"
+    ],
+    "correct_answer": "22",
+    "explanation": "The midpoint index is (0 + 6) // 2 = 3. The value at index 3 is 22.",
+    "estimated_solving_time_seconds": 40
+  },
+  {
+    "dataset_id": "binary-search-03",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "easy",
+    "prompt": "An ascending binary search has inclusive zero-based bounds [2, 8]. The midpoint is index 5, whose value is 30. If the target is 17, which inclusive index range remains?",
+    "options": [
+      "[2, 4]",
+      "[2, 5]",
+      "[5, 8]",
+      "[6, 8]"
+    ],
+    "correct_answer": "[2, 4]",
+    "explanation": "Every value at index 5 or higher is at least 30. Keep indices 2 through 4.",
+    "estimated_solving_time_seconds": 45
+  },
+  {
+    "dataset_id": "binary-search-04",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "easy",
+    "prompt": "A binary search inspects a midpoint only while low <= high. On an empty array it starts with low = 0 and high = -1 and returns -1 when the loop ends without a match. What does it return, and how many midpoint entries did it inspect?",
+    "options": [
+      "Result -1, 1 entry",
+      "Result 0, 0 entries",
+      "Result -1, 0 entries",
+      "Result 0, 1 entry"
+    ],
+    "correct_answer": "Result -1, 0 entries",
+    "explanation": "The initial bounds already fail the loop condition, so it returns -1 without inspecting an entry.",
+    "estimated_solving_time_seconds": 40
+  },
+  {
+    "dataset_id": "binary-search-05",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "prompt": "Search the whole sorted array [3, 8, 14, 21, 27, 34, 40, 52, 68] for 34. Use inclusive bounds, mid = (low + high) // 2 with floor division, and stop when an inspected value equals the target. In what order are zero-based indices inspected?",
+    "options": [
+      "4, 5",
+      "4, 7, 5",
+      "4, 6, 5",
+      "5"
+    ],
+    "correct_answer": "4, 6, 5",
+    "explanation": "Index 4 holds 27, so the new bounds are [5, 8]. Index 6 holds 40, leaving only index 5, where the target is found.",
+    "estimated_solving_time_seconds": 65
+  },
+  {
+    "dataset_id": "binary-search-06",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "prompt": "A binary search in a nondecreasing array may encounter duplicate values and must return the smallest zero-based index matching the target. It uses inclusive bounds and just found a match at mid. What should it do?",
+    "options": [
+      "Save mid as a candidate and set high = mid - 1.",
+      "Return mid immediately.",
+      "Save mid as a candidate and set low = mid + 1.",
+      "Set high = mid - 1 and discard the match."
+    ],
+    "correct_answer": "Save mid as a candidate and set high = mid - 1.",
+    "explanation": "The current match is valid, and any smaller matching index must be to its left. Keep the candidate while searching that smaller range.",
+    "estimated_solving_time_seconds": 70
+  },
+  {
+    "dataset_id": "binary-search-07",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "prompt": "An ascending binary search uses inclusive bounds and rounds (low + high) / 2 up to get mid. When a[mid] is greater than the target it sets high = mid. On [1, 2] with target 1, which change removes the already ruled-out indices and makes the bounds shrink?",
+    "options": [
+      "Set low = mid.",
+      "Set low = mid + 1.",
+      "Set high = low - 1.",
+      "Set high = mid - 1."
+    ],
+    "correct_answer": "Set high = mid - 1.",
+    "explanation": "With bounds [0, 1] the midpoint is 1. If the inspected entry is too large, exclude it and any later entries. The new bounds [0, 0] let the search find 1.",
+    "estimated_solving_time_seconds": 75
+  },
+  {
+    "dataset_id": "binary-search-08",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "medium",
+    "prompt": "In signed machine-integer arithmetic, the bounds satisfy 0 <= low <= high and both fit in the type. Which formula always gives the rounded-down midpoint without overflow? Here // means floor division.",
+    "options": [
+      "(high - low) // 2",
+      "low + (high - low) // 2",
+      "high - (high - low) // 2",
+      "(low + high) // 2"
+    ],
+    "correct_answer": "low + (high - low) // 2",
+    "explanation": "The nonnegative difference high - low fits in the type. Adding half the difference to low yields the rounded-down midpoint, which is at most high. The sum low + high can overflow before division.",
+    "estimated_solving_time_seconds": 85
+  },
+  {
+    "dataset_id": "binary-search-09",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "hard",
+    "prompt": "An ascending binary search examines a sorted array of 64 distinct values using inclusive bounds and a rounded-down midpoint. A probe means inspecting one midpoint entry, including the final one. Loop-bound checks do not count. What is the maximum number of probes for an absent target?",
+    "options": [
+      "7",
+      "6",
+      "8",
+      "64"
+    ],
+    "correct_answer": "7",
+    "explanation": "On the longest path the remaining range sizes before probes can be 64, 32, 16, 8, 4, 2, and 1. A target above all entries follows that path.",
+    "estimated_solving_time_seconds": 105
+  },
+  {
+    "dataset_id": "binary-search-10",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "hard",
+    "prompt": "Count entries with values in the inclusive range [5, 9] in the nondecreasing array [2, 2, 5, 5, 9, 9]. Run two searches, each starting with zero-based bounds low = 0 and high = 6, with the upper bound excluded. While low < high, inspect a[mid] once using mid = (low + high) // 2 with floor division. For the lower boundary, set high = mid when a[mid] >= 5. For the upper boundary, set high = mid when a[mid] > 9. Otherwise set low = mid + 1. Each search returns low when the bounds meet. What are the entry count and total midpoint probes across both searches?",
+    "options": [
+      "(4, 6)",
+      "(3, 5)",
+      "(4, 5)",
+      "(5, 5)"
+    ],
+    "correct_answer": "(4, 5)",
+    "explanation": "The lower search probes indices 3, 1, and 2 and returns 2. The upper search probes indices 3 and 5 and returns 6. The four entries at indices 2 through 5 took five midpoint probes to count.",
+    "estimated_solving_time_seconds": 135
+  },
+  {
+    "dataset_id": "binary-search-11",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "hard",
+    "prompt": "A sorted array of distinct values was rotated to [30, 37, 49, 4, 8, 12, 18, 24]. Search the whole array for 37. Inspect the rounded-down midpoint of each inclusive range, then use the sorted half to choose which side to keep if the value differs. What is the sequence of zero-based indices inspected through the match?",
+    "options": [
+      "3, 5, 6, 7",
+      "3, 1",
+      "3, 2, 1",
+      "4, 1"
+    ],
+    "correct_answer": "3, 1",
+    "explanation": "Index 3 holds 4. The right half runs in order from 4 through 24, which excludes 37. The remaining range [0, 2] has midpoint 1, which holds 37.",
+    "estimated_solving_time_seconds": 115
+  },
+  {
+    "dataset_id": "binary-search-12",
+    "subject": "Data Structures",
+    "topic": "Binary Search",
+    "difficulty": "hard",
+    "prompt": "Find the smallest positive integer capacity C that carries 23 items in at most five trips. Starting with inclusive bounds [1, 23], compute mid = (low + high) // 2 using floor division while low < high. Test ceil(23 / mid) <= 5 once per iteration. On a pass keep [low, mid], and on a fail keep [mid + 1, high]. When low equals high, return that capacity without another test. What capacity and number of tests result?",
+    "options": [
+      "Capacity 4, 5 tests",
+      "Capacity 5, 4 tests",
+      "Capacity 6, 5 tests",
+      "Capacity 5, 5 tests"
+    ],
+    "correct_answer": "Capacity 5, 5 tests",
+    "explanation": "The tested capacities are 12, 6, 3, 5, and 4. The last failure at 4 raises low to 5, which equals high and is the smallest passing capacity.",
+    "estimated_solving_time_seconds": 135
+  }
+]
