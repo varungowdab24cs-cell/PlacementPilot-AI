@@ -52,6 +52,20 @@ function backend(options: { noPath?: boolean; emptyLinks?: boolean; linkError?: 
 function mount() {const s=session(); render(<StrictMode><MemoryRouter initialEntries={['/learning-path']}><App session={s}/></MemoryRouter></StrictMode>);return s;}
 const posts = (f:ReturnType<typeof backend>['fetcher']) => f.mock.calls.filter(([,init])=>init?.method==='POST');
 
+it('shows a local study guide with separately revealed practice and reassessment solutions', async () => {
+  const testBackend = backend();
+  testBackend.plan.items[0].topic_name = 'Ratios';
+  mount();
+  await userEvent.click(await screen.findByText('Learn this topic', { selector: 'summary' }));
+  expect(screen.getByRole('heading', { name: 'Ratio and Proportion study guide' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Worked example' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Guided practice' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Independent reassessment' })).toBeVisible();
+  expect(screen.getByText(/Inverse proportion\. Each product is 60/)).not.toBeVisible();
+  await userEvent.click(screen.getAllByText('Show solution', { selector: 'summary' })[1]);
+  expect(screen.getByText(/Inverse proportion\. Each product is 60/)).toBeVisible();
+});
+
 it('shows no-path benchmark guidance and performs no writes on read', async()=>{
   const b=backend({noPath:true}); mount();
   expect(await screen.findByRole('link',{name:'Go to assessments'})).toHaveAttribute('href','/assessments');

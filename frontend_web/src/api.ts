@@ -2,7 +2,7 @@ import { analyticsMastery, studentAnalytics } from './analyticsContracts';
 import { conversation, conversations, chatMessages, tutorReply, type TutorPayload } from './tutorContracts';
 import { codingProblems, codingProblem, codingRecord, codingHistory, codingStats, type OutcomePayload } from './codingContracts';
 import { learningPath, learningLinks } from './pathContracts';
-import { assessmentDefinition, assessmentResult, ownedAttempt, startedAttempt, subjects, topics, safeQuestions, type Submission } from './assessmentContracts';
+import { assessmentDefinition, assessmentResult, curriculumBenchmarks, ownedAttempt, startedAttempt, subjects, topics, safeQuestions, type Submission } from './assessmentContracts';
 import { loginToken, mastery, profile, recentResults, recommendations, type ProfileUpdate } from './contracts';
 
 export type Destination = '/analytics' | '/ai-tutor' | '/coding-practice' | '/learning-path' | '/dashboard' | '/profile' | '/assessments' | `/assessments?attempt=${number}` | `/assessments?result=${number}`;
@@ -147,6 +147,7 @@ export class StudentSession {
   studentAnalytics(signal: AbortSignal) { return this.request('/research/student-analytics', studentAnalytics, { signal }); }
   mastery(signal: AbortSignal) { return this.request('/adaptive/mastery', mastery, { signal }); }
   history(signal: AbortSignal) { return this.request('/assessments/history', recentResults, { signal }); }
+  curriculumBenchmarks(signal: AbortSignal) { return this.request('/assessments/curriculum', curriculumBenchmarks, { signal }); }
   subjects(signal: AbortSignal) { return this.request('/subjects', subjects, { signal }); }
   topics(subjectId: number, signal: AbortSignal) { return this.request(`/topics?subject_id=${subjectId}`, topics, { signal }); }
   questions(filters: { subject_id: number; topic_id?: number; difficulty?: string }, signal: AbortSignal) {

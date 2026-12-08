@@ -1,0 +1,194 @@
+[
+  {
+    "dataset_id": "profit-and-loss-01",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "easy",
+    "prompt": "A shop buys a chair for 750 and sells it for 630, with no other costs. What is the amount of the loss?",
+    "options": [
+      "120",
+      "105",
+      "150",
+      "180"
+    ],
+    "correct_answer": "120",
+    "explanation": "The loss is cost price minus selling price, which is 750 − 630 = 120.",
+    "estimated_solving_time_seconds": 35
+  },
+  {
+    "dataset_id": "profit-and-loss-02",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "easy",
+    "prompt": "An item costs 250 and sells for 285. What is the profit as a percentage of cost?",
+    "options": [
+      "12%",
+      "16%",
+      "14%",
+      "35%"
+    ],
+    "correct_answer": "14%",
+    "explanation": "The profit is 35. Dividing by the cost of 250 and multiplying by 100 gives 14%.",
+    "estimated_solving_time_seconds": 45
+  },
+  {
+    "dataset_id": "profit-and-loss-03",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "easy",
+    "prompt": "An item costs 450. What selling price produces an 8% loss on cost?",
+    "options": [
+      "442",
+      "418",
+      "486",
+      "414"
+    ],
+    "correct_answer": "414",
+    "explanation": "An 8% loss leaves 92% of the cost. The selling price is 0.92 × 450 = 414.",
+    "estimated_solving_time_seconds": 45
+  },
+  {
+    "dataset_id": "profit-and-loss-04",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "easy",
+    "prompt": "A shop pays 276 for an item plus a delivery fee of 24. With no other costs, at what selling price does it break even?",
+    "options": [
+      "252",
+      "300",
+      "276",
+      "324"
+    ],
+    "correct_answer": "300",
+    "explanation": "Break-even revenue covers the item and its delivery. The total cost is 276 + 24 = 300.",
+    "estimated_solving_time_seconds": 40
+  },
+  {
+    "dataset_id": "profit-and-loss-05",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "medium",
+    "prompt": "A shop sells an item for 391 and makes a profit of 15% of cost. What was the cost?",
+    "options": [
+      "332.35",
+      "340",
+      "350",
+      "376"
+    ],
+    "correct_answer": "340",
+    "explanation": "The selling price equals 1.15 times cost. Dividing 391 by 1.15 gives 340.",
+    "estimated_solving_time_seconds": 70
+  },
+  {
+    "dataset_id": "profit-and-loss-06",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "medium",
+    "prompt": "An item costs 600 and a customer pays 720. A platform keeps 5% of the customer's payment as a fee. With no other costs, what is the seller's profit as a percentage of cost?",
+    "options": [
+      "15%",
+      "19%",
+      "20%",
+      "14%"
+    ],
+    "correct_answer": "14%",
+    "explanation": "The fee is 36, leaving the seller 684. The profit is 84, which is 14% of 600.",
+    "estimated_solving_time_seconds": 80
+  },
+  {
+    "dataset_id": "profit-and-loss-07",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "medium",
+    "prompt": "A shop buys two items at 200 each. It sells the first at a 10% profit on cost and the second at a 20% loss on cost. What is the overall result as a percentage of total cost?",
+    "options": [
+      "10% loss",
+      "5% profit",
+      "5% loss",
+      "15% loss"
+    ],
+    "correct_answer": "5% loss",
+    "explanation": "The selling prices are 220 and 160, for total revenue of 380. The loss of 20 on total cost 400 is 5%.",
+    "estimated_solving_time_seconds": 80
+  },
+  {
+    "dataset_id": "profit-and-loss-08",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "medium",
+    "prompt": "Profit is 20% of the selling price. What is that profit as a percentage of cost?",
+    "options": [
+      "25%",
+      "16%",
+      "20%",
+      "30%"
+    ],
+    "correct_answer": "25%",
+    "explanation": "With a selling price of 100, profit is 20 and cost is 80. The percentage of cost is 20/80 × 100 = 25%.",
+    "estimated_solving_time_seconds": 80
+  },
+  {
+    "dataset_id": "profit-and-loss-09",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "hard",
+    "prompt": "Two items sell for 960 each. The first earns 20% profit on its cost and the second incurs a 20% loss on its cost. What is the overall result as a percentage of total cost?",
+    "options": [
+      "No profit or loss",
+      "4% profit",
+      "8% loss",
+      "4% loss"
+    ],
+    "correct_answer": "4% loss",
+    "explanation": "The costs are 960/1.2 = 800 and 960/0.8 = 1,200. Total revenue is 1,920 on a 2,000 cost, giving an 80 loss, or 4%.",
+    "estimated_solving_time_seconds": 120
+  },
+  {
+    "dataset_id": "profit-and-loss-10",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "hard",
+    "prompt": "A shop purchases 50 pens for 600 and pays 120 in delivery. Five pens are too damaged to sell. At what price should each of the other 45 pens sell to earn an overall profit of 25% on total cost?",
+    "options": [
+      "18",
+      "20",
+      "16",
+      "22"
+    ],
+    "correct_answer": "20",
+    "explanation": "The total cost is 720, so the required revenue is 720 × 1.25 = 900. Spread that revenue over the 45 sellable pens to get 20 per pen.",
+    "estimated_solving_time_seconds": 120
+  },
+  {
+    "dataset_id": "profit-and-loss-11",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "hard",
+    "prompt": "A product is listed at 500. The buyer gets 20% off, and a platform keeps 10% of what the buyer actually pays. With no other costs, what is the maximum acquisition cost that lets the seller earn at least 20% profit on cost?",
+    "options": [
+      "300",
+      "288",
+      "320",
+      "333.33"
+    ],
+    "correct_answer": "300",
+    "explanation": "The buyer pays 400, and the seller receives 90% of that, or 360. To earn 20% profit on cost, 360 must be at least 1.2 times cost. The maximum cost is 300.",
+    "estimated_solving_time_seconds": 130
+  },
+  {
+    "dataset_id": "profit-and-loss-12",
+    "subject": "Quantitative Aptitude",
+    "topic": "Profit and Loss",
+    "difficulty": "hard",
+    "prompt": "A seller pays 600 in total for 60 units and sells 40 of them at 13 each. If the remaining 20 units sell at the same price as each other, what must that per-unit price be for the whole lot to earn 20% profit on total cost?",
+    "options": [
+      "8",
+      "12",
+      "10",
+      "14"
+    ],
+    "correct_answer": "10",
+    "explanation": "The target total revenue is 600 × 1.2 = 720. The first 40 sales bring in 520, leaving 200 to earn from 20 units, or 10 each.",
+    "estimated_solving_time_seconds": 125
+  }
+]

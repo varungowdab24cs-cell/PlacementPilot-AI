@@ -11,12 +11,20 @@ import type { AssessmentResult } from '../assessmentContracts';
 
 const sessions: StudentSession[] = [];
 afterEach(() => { sessions.forEach(s => s.logout()); sessions.length = 0; });
-interface Options { lost?: boolean; unresolved?: boolean; reject?: number; foreign?: boolean; createLost?: boolean }
+interface Options { lost?: boolean; unresolved?: boolean; reject?: number; foreign?: boolean; createLost?: boolean; curriculum?: boolean }
 function backend(options: Options = {}) {
   let selected = questions; let saved: AssessmentResult | null = null;
   const fetcher = vi.spyOn(globalThis,'fetch').mockImplementation(async (input, init) => {
     const url = new URL(String(input),'http://test.local'); const path = url.pathname;
     if (path === '/api/students/me') return json(student);
+    if (path === '/api/assessments/curriculum') return json(options.curriculum ? [
+      { id: 31, title: 'Curriculum benchmark', phase: 'benchmark', question_count: 30 },
+      { id: 32, title: 'Curriculum reassessment', phase: 'reassessment', question_count: 30 },
+    ] : []);
+    if (path === '/api/assessments/31/start' || path === '/api/assessments/32/start') {
+      return json({ ...attempt, assessment_id: Number(path.split('/')[3]),
+        questions: Array.from({ length: 30 }, (_, i) => ({ ...questions[i % questions.length], id: i + 1 })) });
+    }
     if (path === '/api/subjects') return json([{id:1,name:'Python Programming'},{id:2,name:'Data Structures'}]);
     if (path === '/api/topics') return json(url.searchParams.get('subject_id') === '1' ? [{id:1,subject_id:1,name:'Loops'},{id:2,subject_id:1,name:'Functions'}] : [{id:3,subject_id:2,name:'Arrays'}]);
     if (path === '/api/questions') return json(url.searchParams.get('subject_id') === '2' || url.searchParams.get('difficulty') === 'hard' ? [] : url.searchParams.get('topic_id') ? [questions[Number(url.searchParams.get('topic_id'))-1]] : questions);
@@ -64,6 +72,15 @@ async function start() {
   await screen.findByRole('heading',{name:'Question 1 of 2'});
 }
 const posts = (fetcher: ReturnType<typeof backend>['fetcher']) => fetcher.mock.calls.filter(([,init]) => (init as RequestInit)?.method === 'POST');
+
+it('starts the seeded reassessment without creating a custom definition', async () => {
+  const { fetcher } = backend({ curriculum: true });
+  mount();
+  expect(await screen.findByRole('button', { name: 'Curriculum benchmark' })).toBeEnabled();
+  await userEvent.click(screen.getByRole('button', { name: 'Curriculum reassessment' }));
+  expect(await screen.findByRole('heading', { name: 'Question 1 of 30' })).toBeVisible();
+  expect(posts(fetcher).map(([path]) => path)).toEqual(['/api/assessments/32/start']);
+});
 
 it('resets dependent filters and handles zero, one, and multiple questions',async () => {
   backend(); mount(); await choose(); expect(screen.getByLabelText('Number of questions')).toHaveValue(2);

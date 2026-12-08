@@ -5,6 +5,7 @@ import { ApiError, NoRecommendedFocus } from '../api';
 import { useSession } from '../auth';
 import { useAssessments } from '../assessmentWorkspace';
 import { Card, PageTitle, Status } from '../components';
+import { CurriculumLesson } from '../CurriculumLesson';
 import { useResource } from '../useResource';
 import type { LearningLink } from '../pathContracts';
 
@@ -72,6 +73,7 @@ export function LearningPathPage() {
               if (await workspace.practice(item) && mounted.current) navigate('/assessments');
             }}>{completed ? 'Review result' : item.practice_state === 'in_progress' ? 'Resume practice' : 'Start practice'}</button>}
           <details className="topic-links"><summary>Learn this topic</summary>
+            <CurriculumLesson topic={item.topic_name} />
             {resources.loading && <Status>Loading curated links…</Status>}
             {(resources.error || res?.error) && <Status error>Learning links could not be loaded. Refresh the path to try again.</Status>}
             {res?.links && (res.links.length ? <ul>{res.links.map(link => <li key={link.id}><a href={link.url} target="_blank" rel="noopener noreferrer">{link.title} ↗</a><small>{link.provider}</small><p>{link.description}</p></li>)}</ul> : <p>No curated links for this topic yet.</p>)}

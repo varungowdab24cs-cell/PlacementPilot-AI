@@ -115,6 +115,13 @@ class AssessmentRead(BaseModel):
     updated_at: datetime
 
 
+class CurriculumBenchmarkRead(BaseModel):
+    id: int
+    title: str
+    phase: Literal["benchmark", "reassessment"]
+    question_count: int
+
+
 class AssessmentQuestion(BaseModel):
     id: int
     topic_id: int
