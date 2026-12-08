@@ -2,7 +2,8 @@ param(
     [Parameter(Mandatory=$true)][string]$DatabasePath,
     [int]$BackendPort = 18140,
     [int]$FrontendPort = 18740,
-    [switch]$DisableAI
+    [switch]$DisableAI,
+    [switch]$Curriculum
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,7 +36,9 @@ try {
     }
     Push-Location $projectRoot
     try {
-        & $pythonPath -m scripts.validate_demo_database --database $databasePath
+        $validationArguments = @('-m', 'scripts.validate_demo_database', '--database', $databasePath)
+        if ($Curriculum) { $validationArguments += '--curriculum' }
+        & $pythonPath @validationArguments
         if ($LASTEXITCODE -ne 0) { throw 'Rehearsal refused. Choose a valid curated database; creation and loading must be run explicitly.' }
         $env:DATABASE_URL = 'sqlite:///' + $databasePath.Replace('\', '/')
         $env:JWT_SECRET_KEY = & $pythonPath -c 'import secrets; print(secrets.token_urlsafe(48))'

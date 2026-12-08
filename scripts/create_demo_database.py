@@ -13,6 +13,10 @@ from scripts.demo_dataset import questions
 
 
 def create_demo_database(destination):
+    return _create_database(destination, questions())
+
+
+def _create_database(destination, rows, *, prerequisites=None, benchmark_forms=None):
     destination = Path(destination).expanduser()
     if not destination.is_absolute():
         raise ValueError("Use an explicit absolute destination path")
@@ -30,7 +34,6 @@ def create_demo_database(destination):
         raise ValueError("Destination already exists; choose a new filename")
     if not destination.parent.is_dir():
         raise ValueError("Destination parent directory must already exist")
-    rows = questions()
     # O_EXCL closes the check/create race. A failed setup is retained for
     # inspection and is never silently deleted or reused.
     descriptor = os.open(destination, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -40,7 +43,8 @@ def create_demo_database(destination):
     os.environ['DATABASE_URL'] = str(engine.url)
     try:
         # Destination is resolved/reserved before any application import.
-        from backend.app.models import Base, Question, Subject, Topic
+        from backend.app.models import Assessment, Base, Question, Subject, Topic
+        from backend.app.models.entities import CurriculumBenchmarkForm
         with engine.connect() as connection:
             connection.exec_driver_sql('BEGIN IMMEDIATE')
             Base.metadata.create_all(connection)
@@ -48,6 +52,7 @@ def create_demo_database(destination):
             with Session(bind=connection) as session:
                 topics = {}
                 subjects = {}
+                seeded = {}
                 for row in rows:
                     subject, topic = row['subject'], row['topic']
                     if subject not in subjects:
@@ -60,6 +65,18 @@ def create_demo_database(destination):
                     question = Question(topic_id=topics[subject,topic].id, question_type='mcq', is_sample=True, **values)
                     session.add(question); session.flush()
                     connection.exec_driver_sql('INSERT INTO demo_dataset_manifest VALUES (?, ?)', (row['dataset_id'], question.id))
+                    seeded[row["dataset_id"]] = question
+                if prerequisites:
+                    by_name = {topic.name: topic for topic in topics.values()}
+                    for name, prerequisite in prerequisites.items():
+                        by_name[name].prerequisite_topic_id = by_name[prerequisite].id
+                for phase, identifiers in (benchmark_forms or {}).items():
+                    assessment = Assessment(
+                        title=f"Curriculum {phase}",
+                        questions=[seeded[identifier] for identifier in identifiers],
+                    )
+                    session.add(CurriculumBenchmarkForm(phase=phase, assessment=assessment))
+                session.flush()
             from scripts.topic_learning_resources import load_resources
             load_resources(connection, apply=True)
             from scripts.coding_problem_dataset import load_problems

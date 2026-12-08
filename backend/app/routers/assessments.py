@@ -17,6 +17,7 @@ from backend.app.models import (
     StudentAnswer,
     Subject,
 )
+from backend.app.models.entities import CurriculumBenchmarkForm
 from backend.app.schemas.assessment import (
     AssessmentAttemptRead,
     AnswerResult,
@@ -27,6 +28,7 @@ from backend.app.schemas.assessment import (
     AssessmentStartResponse,
     AssessmentHistoryRead,
     AssessmentSubmission,
+    CurriculumBenchmarkRead,
     TopicPerformance,
 )
 from backend.app.services.assessment import (
@@ -101,6 +103,20 @@ def list_assessments(db: DatabaseSession) -> list[AssessmentRead]:
         ).all()
     )
     return [_assessment_response(assessment) for assessment in assessments]
+
+
+@router.get("/curriculum", response_model=list[CurriculumBenchmarkRead])
+def list_curriculum_benchmarks(db: DatabaseSession) -> list[CurriculumBenchmarkRead]:
+    forms = db.scalars(
+        select(CurriculumBenchmarkForm).options(
+            selectinload(CurriculumBenchmarkForm.assessment).selectinload(Assessment.questions)
+        ).order_by(CurriculumBenchmarkForm.phase)
+    )
+    return [
+        CurriculumBenchmarkRead(id=form.assessment_id, title=form.assessment.title, phase=form.phase,
+                                question_count=len(form.assessment.questions))
+        for form in forms
+    ]
 
 
 @router.get("/history", response_model=list[AssessmentHistoryRead])

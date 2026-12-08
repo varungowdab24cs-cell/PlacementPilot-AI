@@ -1,7 +1,11 @@
 import type { PathItem, LearningPath } from './pathContracts';
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { ApiError, StudentSession } from './api';
-import { retainSubmission, type AssessmentResult, type StartedAttempt, type Submission } from './assessmentContracts';
+import { retainSubmission, type AssessmentResult, type CurriculumBenchmark, type StartedAttempt, type Submission } from './assessmentContracts';
+
+type LaunchRequest = { form: CurriculumBenchmark } | {
+  questionIds: number[]; create: () => Promise<{ id: number }>;
+};
 
 export interface AttemptDraft {
   practiceItemId: number | null; studentId: number; attempt: StartedAttempt; answers: Record<number, string>; position: number;
@@ -54,24 +58,41 @@ export class AssessmentWorkspace {
       attempt, practiceItemId, answers: {}, position: 0, pending: null, blocked: false, message: '' } },
       active: attempt.attempt_id, view: 'attempt', result: null, resultPractice: practiceItemId !== null });
   }
-  async start(subjectId: number, title: string, questionIds: number[]) {
-    if (!this.current() || this.state.busy || this.state.launch.phase !== 'idle' || !questionIds.length) return;
+  start(subjectId: number, title: string, questionIds: number[]) {
     const ids = [...questionIds];
-    this.set({ busy: true, message: '', launch: { phase: 'creating' } });
-    let definitionId: number | undefined;
+    return this.launchAssessment({
+      questionIds: ids,
+      create: () => this.session.createAssessment({ subject_id: subjectId, title, question_ids: ids }),
+    });
+  }
+  startCurriculum(form: CurriculumBenchmark) { return this.launchAssessment({ form }); }
+  private async launchAssessment(request: LaunchRequest) {
+    const count = 'form' in request ? request.form.question_count : request.questionIds.length;
+    if (!this.current() || this.state.busy || this.state.launch.phase !== 'idle' || !count) return;
+    let definitionId = 'form' in request ? request.form.id : undefined;
+    this.set({ busy: true, message: '', launch: definitionId === undefined ?
+      { phase: 'creating' } : { phase: 'starting', assessmentId: definitionId } });
     try {
-      const definition = await this.session.createAssessment({ subject_id: subjectId, title, question_ids: ids });
-      if (!this.current()) return;
-      definitionId = definition.id;
-      this.set({ launch: { phase: 'starting', assessmentId: definitionId } });
+      if ('create' in request) {
+        const definition = await request.create();
+        if (!this.current()) return;
+        definitionId = definition.id;
+        this.set({ launch: { phase: 'starting', assessmentId: definitionId } });
+      }
+      if (definitionId === undefined) throw new ApiError(502, 'Missing assessment definition.');
       const started = await this.session.startAssessment(definitionId);
       if (!this.current()) return;
-      if (started.assessment_id !== definitionId || started.questions.length !== ids.length || started.questions.some(q => !ids.includes(q.id))) throw new ApiError(502, 'The started attempt did not match the requested question set.');
+      if (started.assessment_id !== definitionId || started.questions.length !== count ||
+          ('questionIds' in request && started.questions.some(q => !request.questionIds.includes(q.id)))) {
+        throw new ApiError(502, 'The started attempt did not match the requested question set.');
+      }
       this.remember(started); this.set({ launch: { phase: 'idle' } });
     } catch (error) {
       if (!this.current()) return;
+      const action = 'form' in request ? `Starting ${request.form.title.toLowerCase()}` :
+        definitionId ? `Assessment definition ${definitionId} was created. Starting` : 'Creating';
       this.set({ launch: { phase: 'uncertain', assessmentId: definitionId,
-        message: `${definitionId ? `Assessment definition ${definitionId} was created. Starting` : 'Creating'} could not be confirmed. A write may already have succeeded. No automatic retry was made. Use a known attempt ID to resume; unfinished benchmark discovery is not available.` },
+        message: `${action} could not be confirmed. A write may already have succeeded. No automatic retry was made. Use a known attempt ID to resume; unfinished benchmark discovery is not available.` },
         message: error instanceof ApiError ? error.message : 'The operation was interrupted; its delivery is uncertain.' });
     } finally { this.set({ busy: false }); }
   }

@@ -5,16 +5,24 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from backend.app.models import Assessment, AssessmentAttempt, LearningPath, LearningPathItem, Question, PracticeRecord
-from backend.app.models.entities import PathPracticeAttempt
+from backend.app.models.entities import CurriculumBenchmarkForm, PathPracticeAttempt, assessment_questions
 from backend.app.schemas.assessment import AssessmentQuestion, AssessmentStartResponse
+
+
+def _practice_questions(item):
+    reserved = select(assessment_questions.c.question_id).join(
+        CurriculumBenchmarkForm, CurriculumBenchmarkForm.assessment_id == assessment_questions.c.assessment_id
+    )
+    return select(Question).where(
+        Question.topic_id == item.topic_id, Question.difficulty == item.difficulty,
+        Question.question_type == "mcq", Question.id.not_in(reserved),
+    )
 
 
 def availability(db, item):
     if item.activity_type != 'practice':
         return 0, 'This activity type is not available as MCQ practice.'
-    count = len(list(db.scalars(select(Question.id).where(
-        Question.topic_id == item.topic_id, Question.difficulty == item.difficulty,
-        Question.question_type == 'mcq'))))
+    count = len(list(db.scalars(_practice_questions(item).with_only_columns(Question.id))))
     return count, None if count else 'No MCQs match this topic and difficulty. Complete another benchmark or contact the catalog maintainer.'
 
 
@@ -73,9 +81,7 @@ def start_practice(db: Session, item_id: int, student_id: int):
                 raise HTTPException(409, 'This practice is completed. Review the saved result.')
             validate_resume(db, attempt)
         else:
-            questions = list(db.scalars(select(Question).where(
-                Question.topic_id == item.topic_id, Question.difficulty == item.difficulty,
-                Question.question_type == 'mcq').order_by(Question.id).limit(4)))
+            questions = list(db.scalars(_practice_questions(item).order_by(Question.id).limit(4)))
             assessment = Assessment(title=f'MCQ practice: {item.topic.name}', questions=questions)
             db.add(assessment); db.flush()
             attempt = AssessmentAttempt(assessment_id=assessment.id, student_id=student_id,

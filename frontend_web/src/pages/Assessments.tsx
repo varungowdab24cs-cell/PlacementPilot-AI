@@ -25,7 +25,7 @@ export function Assessments() {
   return <><PageTitle title={practice ? 'Practice' : 'Benchmark assessments'} description="Answer your question set and review saved results." />
     <details className="metric-definitions"><summary>Drafts, recovery, and selection</summary>
       <p>Answers and position stay in memory during internal navigation, separately for each student and attempt. Browser reload, logout, or session expiry loses unsaved selections and retained payloads. Keep the attempt ID to retrieve its safe questions later.</p>
-      <p>Selection uses the first matching catalog questions, as in Streamlit. It is not balanced sampling or a validated diagnosis. Questions and review use current catalog content, not historical snapshots. No per-question solving time is measured or submitted.</p>
+      <p>Custom assessments use the first matching catalog questions. Curriculum forms use a fixed topic and difficulty mix. Questions and review use current catalog content. No per-question solving time is measured or submitted.</p>
     </details>
     {drafts.length > 0 && <aside className="draft-switcher" aria-label="In-memory assessment attempts"><strong>Continue an attempt</strong><p>Each draft is kept separately when you switch or start another benchmark.</p>
       <div className="form-actions">{drafts.map(draft => <button className="button secondary" key={`${draft.studentId}:${draft.attempt.attempt_id}`} disabled={state.busy}
@@ -53,6 +53,8 @@ function Setup() {
   const [difficulty, setDifficulty] = useState<Difficulty | ''>(''); const [count, setCount] = useState(4);
   const [knownId, setKnownId] = useState(''); const [acknowledged, setAcknowledged] = useState(false);
   const [revision, setRevision] = useState(0);
+  const loadForms = useCallback((signal: AbortSignal) => session.curriculumBenchmarks(signal), [session]);
+  const forms = useResource(loadForms, revision);
   const loadSubjects = useCallback((signal: AbortSignal) => session.subjects(signal), [session]);
   const catalog = useResource(loadSubjects, revision);
   const loadTopics = useCallback((signal: AbortSignal) => subjectId === null ? Promise.resolve([]) : session.topics(subjectId, signal), [session, subjectId]);
@@ -67,7 +69,11 @@ function Setup() {
   const selectionReady = !matches.loading && !matches.error && questions.length > 0 && subjectId !== null;
   const launchBlocked = state.busy || state.launch.phase !== 'idle';
   const resume = (event: FormEvent) => { event.preventDefault(); const id = Number(knownId); if (Number.isSafeInteger(id) && id > 0) void workspace.resume(id); };
-  return <><Card title="Set up a benchmark">
+  return <>{forms.data && forms.data.length > 0 && <Card title="Curriculum benchmark">
+    <p>30 questions across eight topics. Start with the benchmark and use the alternate reassessment after practice.</p>
+    <div className="form-actions">{forms.data.map(form => <button className="button secondary" key={form.id}
+      disabled={launchBlocked} onClick={() => void workspace.startCurriculum(form)}>{form.title}</button>)}</div>
+  </Card>}<Card title="Set up a benchmark">
     <button className="text-button" disabled={state.busy} onClick={() => setRevision(value => value + 1)}>Refresh catalog</button>
     {catalog.loading && <Status>Loading subjects…</Status>}
     {catalog.error && <Status error>{catalog.error}</Status>}

@@ -193,6 +193,16 @@ class Assessment(TimestampMixin, Base):
     )
 
 
+class CurriculumBenchmarkForm(Base):
+    __tablename__ = "curriculum_benchmark_forms"
+
+    phase: Mapped[str] = mapped_column(String(20), primary_key=True)
+    assessment_id: Mapped[int] = mapped_column(
+        ForeignKey("assessments.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
+    assessment: Mapped[Assessment] = relationship()
+
+
 class Experiment(TimestampMixin, Base):
     __tablename__ = "experiments"
 

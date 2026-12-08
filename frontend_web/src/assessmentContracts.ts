@@ -72,6 +72,25 @@ export function ownedAttempt(value: unknown): OwnedAttempt {
 export function assessmentDefinition(value: unknown): { id: number; question_count: number } {
   const v = obj(value); id(v.id); id(v.question_count); return { id: v.id, question_count: v.question_count };
 }
+
+export interface CurriculumBenchmark {
+  id: number;
+  title: string;
+  phase: 'benchmark' | 'reassessment';
+  question_count: number;
+}
+
+export function curriculumBenchmarks(value: unknown): CurriculumBenchmark[] {
+  if (!Array.isArray(value)) throw new Error('Invalid curriculum forms');
+  const forms = value.map((row: unknown): CurriculumBenchmark => {
+    const v = obj(row); id(v.id); id(v.question_count); text(v.title);
+    if (v.phase !== 'benchmark' && v.phase !== 'reassessment') throw new Error('Invalid curriculum phase');
+    return { id: v.id, title: v.title, phase: v.phase, question_count: v.question_count };
+  });
+  unique(forms.map(form => form.id));
+  if (new Set(forms.map(form => form.phase)).size !== forms.length) throw new Error('Duplicate curriculum phase');
+  return forms;
+}
 export function assessmentResult(value: unknown): AssessmentResult {
   const v = obj(value); id(v.attempt_id); id(v.assessment_id); id(v.total_questions); count(v.answered_questions); date(v.completed_at);
   if (typeof v.score !== 'number' || !Number.isFinite(v.score) || v.score < 0 || v.score > 100 || v.answered_questions > v.total_questions || !Array.isArray(v.answers) || v.answers.length !== v.total_questions) throw new Error('Invalid result');
