@@ -1,0 +1,159 @@
+[
+  {
+    "dataset_id": "linear-search-pilot-01",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "easy",
+    "prompt": "Why can a left-to-right linear search find a target in an unsorted array?",
+    "options": [
+      "It uses each value to jump to the target's index.",
+      "It checks entries in array order until it finds the target or runs out of entries.",
+      "It rules out half of the remaining entries after each check.",
+      "It requires the smallest value to appear first."
+    ],
+    "correct_answer": "It checks entries in array order until it finds the target or runs out of entries.",
+    "explanation": "Every position can be visited without making assumptions about the order of the values.",
+    "estimated_solving_time_seconds": 35
+  },
+  {
+    "dataset_id": "linear-search-pilot-02",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "easy",
+    "prompt": "A linear search scans [14, 6, 11, 6, 2] from left to right and returns the zero-based index of the first match. What does it return for target 6?",
+    "options": ["1", "2", "3", "6"],
+    "correct_answer": "1",
+    "explanation": "Index 0 holds 14. Index 1 holds 6, so the search returns 1 without reaching the later 6 at index 3.",
+    "estimated_solving_time_seconds": 40
+  },
+  {
+    "dataset_id": "linear-search-pilot-03",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "easy",
+    "prompt": "A left-to-right linear search returns the zero-based index of the first match, or -1 if the target is absent. What does it return when searching [12, 4, 9, 20] for 7?",
+    "options": ["0", "3", "-1", "7"],
+    "correct_answer": "-1",
+    "explanation": "None of the four entries is 7, so the search returns its specified not-found value, -1.",
+    "estimated_solving_time_seconds": 35
+  },
+  {
+    "dataset_id": "linear-search-pilot-04",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "easy",
+    "prompt": "A left-to-right linear search stops at the first match. How many element-to-target equality comparisons does it make when searching [35, 4, 17, 1, 21] for 35? Count only checks of whether an entry equals the target.",
+    "options": ["0", "2", "5", "1"],
+    "correct_answer": "1",
+    "explanation": "The first equality check compares 35 with 35 and succeeds. The search returns immediately.",
+    "estimated_solving_time_seconds": 40
+  },
+  {
+    "dataset_id": "linear-search-pilot-05",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "medium",
+    "prompt": "Scan [4, 9, 6, 12, 9, 9, 3] from original zero-based index 2, inclusive, and stop at the first 9 in that scan. What pair (returned index, comparison count) results? Count one comparison for each checked entry's equality with 9.",
+    "options": ["(1, 2)", "(4, 2)", "(4, 3)", "(5, 4)"],
+    "correct_answer": "(4, 3)",
+    "explanation": "The scan checks indices 2, 3, and 4, comparing 6, 12, and 9 with the target. The earlier 9 at index 1 is outside the scan.",
+    "estimated_solving_time_seconds": 65
+  },
+  {
+    "dataset_id": "linear-search-pilot-06",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "medium",
+    "prompt": "In [3, 8, 3, 1, 5, 3, 2], one left-to-right routine returns the first index containing 3. A second routine scans the entire array to count every 3. What are their respective comparison counts if each inspected entry is checked once for equality with 3?",
+    "options": ["(1, 7)", "(1, 3)", "(3, 7)", "(7, 7)"],
+    "correct_answer": "(1, 7)",
+    "explanation": "The first routine stops at index 0 after one check. The second checks all seven entries to count matches, including the four entries that do not match.",
+    "estimated_solving_time_seconds": 70
+  },
+  {
+    "dataset_id": "linear-search-pilot-07",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "medium",
+    "prompt": "A Python search uses 'for i in range(len(a) - 1)' to test a[i] == target, returns i on the first match, and returns -1 after the loop. Which change makes it correct for every list of integers, including empty lists and absent targets?",
+    "options": [
+      "Use range(1, len(a)).",
+      "Use range(len(a) + 1).",
+      "Keep the loop and return the last index after the loop.",
+      "Use range(len(a))."
+    ],
+    "correct_answer": "Use range(len(a)).",
+    "explanation": "Python excludes the range endpoint. range(len(a)) visits every valid index and skips the loop for an empty list. The original bound skips the last valid index.",
+    "estimated_solving_time_seconds": 85
+  },
+  {
+    "dataset_id": "linear-search-pilot-08",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "medium",
+    "prompt": "A search originally scans left to right and stops on the first match. It is changed to scan right to left and still stops on the first match it encounters. What can change when the target is present?",
+    "options": [
+      "The new search can report an absent target even though it checked the complete array.",
+      "For a repeated target, the new search returns the largest matching index instead of the smallest.",
+      "The new search requires the array to be sorted in descending order.",
+      "The new search always returns the same index for a repeated target."
+    ],
+    "correct_answer": "For a repeated target, the new search returns the largest matching index instead of the smallest.",
+    "explanation": "The first match encountered depends on scan direction. Scanning from the right reaches the largest matching index first. A unique match has the same index either way.",
+    "estimated_solving_time_seconds": 70
+  },
+  {
+    "dataset_id": "linear-search-pilot-09",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "hard",
+    "prompt": "A left-to-right linear search checks a four-entry array and stops at the first match. Across requests, the first match is at zero-based index 0 with probability 1/2, at index 2 with probability 1/4, and the target is absent with probability 1/4. How many element-to-target equality comparisons does a request make on average? Count one per inspected entry.",
+    "options": ["2", "2.25", "2.5", "3"],
+    "correct_answer": "2.25",
+    "explanation": "These cases take 1, 3, and 4 comparisons respectively. The weighted average is (1/2) × 1 + (1/4) × 3 + (1/4) × 4 = 2.25.",
+    "estimated_solving_time_seconds": 115
+  },
+  {
+    "dataset_id": "linear-search-pilot-10",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "hard",
+    "prompt": "Scan the sorted array [2, 5, 5, 9, 14, 20] from left to right. For each entry, first test entry == target and return its index if true. Otherwise test entry > target and return -1 if true. Count each evaluated == or > test once, and ignore loop control. What are the comparison counts for two separate searches, first for 5 and then for 8?",
+    "options": ["(2, 4)", "(4, 8)", "(3, 8)", "(3, 7)"],
+    "correct_answer": "(3, 8)",
+    "explanation": "For 5, entry 2 takes two tests and the first 5 takes one. For 8, entries 2, 5, 5, and 9 each take two tests. The greater-than test at 9 ends the second search.",
+    "estimated_solving_time_seconds": 130
+  },
+  {
+    "dataset_id": "linear-search-pilot-11",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "hard",
+    "prompt": "An array is unsorted, with no index or summary of its contents. The search learns whether an entry equals the target only by checking that entry. Why must an exact search check every entry before reporting that the target is absent?",
+    "options": [
+      "An unchecked entry could be changed to the target while every checked entry stayed the same.",
+      "Every target has exactly one occurrence somewhere in an unsorted array.",
+      "After half the entries are checked, the remaining entries must be in sorted order.",
+      "Any two nonmatching entries prove that all intermediate entries are nonmatches."
+    ],
+    "correct_answer": "An unchecked entry could be changed to the target while every checked entry stayed the same.",
+    "explanation": "If the search skips an entry, the checks so far are identical for an array with no match and one with a match in that skipped entry. Reporting absence would give the same answer to two cases that require different answers.",
+    "estimated_solving_time_seconds": 120
+  },
+  {
+    "dataset_id": "linear-search-pilot-12",
+    "subject": "Data Structures",
+    "topic": "Linear Search",
+    "difficulty": "hard",
+    "prompt": "Two workers search separate contiguous halves of the same array. Each scans from left to right and reports its first matching original index or -1. The combined search must return the smallest matching original index or -1. Which rule is always correct, even when the right worker finishes first?",
+    "options": [
+      "Return the first nonnegative index reported.",
+      "If the left worker reports -1 first, return -1 immediately.",
+      "Return the right worker's index whenever the right worker finds a match.",
+      "Use the left worker's match if it has one. Otherwise use the right worker's result."
+    ],
+    "correct_answer": "Use the left worker's match if it has one. Otherwise use the right worker's result.",
+    "explanation": "Every index in the left half precedes every index in the right half. The first match from the left half wins if it exists. Otherwise the right half determines the result, including -1 when both halves have no match.",
+    "estimated_solving_time_seconds": 125
+  }
+]
