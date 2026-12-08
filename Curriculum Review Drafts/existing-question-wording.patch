@@ -1,0 +1,21 @@
+diff --git a/scripts/demo_dataset.py b/scripts/demo_dataset.py
+--- a/scripts/demo_dataset.py
++++ b/scripts/demo_dataset.py
+@@ -35,7 +35,7 @@
+         ("In a zero-indexed array of length 5, what is the last valid index?", "4", "5", "1", "6", "Indices run from 0 through length minus one."),
+         ("What is the usual random-access time in a contiguous array?", "O(1)", "O(n)", "O(log n)", "O(n squared)", "The address is computed directly from the index and element size."),
+         ("What is the sum of array [3, -1, 5]?", "7", "9", "6", "3", "3 minus 1 plus 5 equals 7."),
+-        ("Which operation usually shifts elements in a fixed contiguous array?", "Insertion at the front", "Reading index 0", "Reading the last index", "Replacing an existing element", "Front insertion moves existing elements to make space."),
++        ("A fixed-capacity contiguous array stores n > 0 items at indices 0 through n - 1, and index n is free. Which operation requires shifting all n existing items one position right to preserve their order?", "Insertion at the front", "Reading index 0", "Reading the last index", "Replacing an existing element", "Front insertion moves each of the n existing items one slot right. With a constant cost per item move, this takes ?(n) time even though spare capacity avoids allocating a larger array."),
+         ("What is the prefix-sum array of [2, 3, -1, 4], including each current element?", "[2, 5, 4, 8]", "[0, 2, 5, 4]", "[2, 3, -1, 4]", "[8, 6, 3, 4]", "Successive cumulative totals are 2, 5, 4 and 8."),
+         ("After one right rotation of [1, 2, 3, 4], what is the array?", "[4, 1, 2, 3]", "[2, 3, 4, 1]", "[4, 3, 2, 1]", "[1, 4, 2, 3]", "The last element moves to the front and others shift right."),
+         ("Which pair of indices in [2, 7, 11, 15] sums to 9, using zero-based indices?", "(0, 1)", "(1, 2)", "(0, 2)", "(2, 3)", "Values at indices 0 and 1 are 2 and 7."),
+@@ -74,7 +74,7 @@
+         ("A quantity falls by 40%. By what percentage must the reduced quantity increase to restore the original? Round to two decimal places.", "66.67%", "40.00%", "60.00%", "50.00%", "The needed increase is 0.4/0.6*100 = 66.666...%, rounded to 66.67%."),
+     ],
+     ("Quantitative Aptitude", "Ratios"): [
+-        ("Simplify the ratio 18:24.", "3:4", "2:3", "4:3", "6:8", "Divide both terms by their greatest common divisor, 6."),
++        ("Write the ratio 18:24 in lowest whole-number terms.", "3:4", "2:3", "4:3", "6:8", "Divide both terms by their greatest common divisor, 6."),
+         ("Divide 60 in the ratio 2:3. What is the smaller share?", "24", "20", "30", "36", "There are five parts, so the smaller share is 60*2/5=24."),
+         ("If red:blue beads = 3:5 and there are 15 red beads, how many are blue?", "25", "9", "20", "30", "One part is 5 beads; five parts are 25."),
+         ("What fraction of a total belongs to A when A:B = 4:7?", "4/11", "4/7", "7/11", "3/11", "A accounts for 4 of the 11 combined parts."),

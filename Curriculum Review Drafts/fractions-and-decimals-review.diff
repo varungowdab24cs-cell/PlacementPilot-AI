@@ -1,0 +1,322 @@
+diff --git a/data/questions/fractions_and_decimals.json b/data/questions/fractions_and_decimals.json
+new file mode 100644
+index 0000000..8ad1746
+--- /dev/null
++++ b/data/questions/fractions_and_decimals.json
+@@ -0,0 +1,194 @@
++[
++  {
++    "dataset_id": "fractions-and-decimals-01",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "easy",
++    "prompt": "Which fraction in lowest terms equals 0.375?",
++    "options": [
++      "3/5",
++      "15/32",
++      "37/100",
++      "3/8"
++    ],
++    "correct_answer": "3/8",
++    "explanation": "Write 0.375 as 375/1000 and divide both parts by 125 to get 3/8.",
++    "estimated_solving_time_seconds": 40
++  },
++  {
++    "dataset_id": "fractions-and-decimals-02",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "easy",
++    "prompt": "Which of these numbers is greatest?",
++    "options": [
++      "0.64",
++      "2/3",
++      "0.605",
++      "5/8"
++    ],
++    "correct_answer": "2/3",
++    "explanation": "Since 2/3 is greater than 64/100, it is greater than 0.64. The other two values, 0.605 and 5/8 = 0.625, are both below 0.64.",
++    "estimated_solving_time_seconds": 45
++  },
++  {
++    "dataset_id": "fractions-and-decimals-03",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "easy",
++    "prompt": "What is 3/10 + 1/10, expressed as a fraction in lowest terms?",
++    "options": [
++      "3/20",
++      "1/5",
++      "2/5",
++      "4/5"
++    ],
++    "correct_answer": "2/5",
++    "explanation": "Add numerators over the same denominator to get 4/10, then divide both parts by 2.",
++    "estimated_solving_time_seconds": 35
++  },
++  {
++    "dataset_id": "fractions-and-decimals-04",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "easy",
++    "prompt": "What amount does the digit 6 represent in 7.064?",
++    "options": [
++      "0.06",
++      "0.006",
++      "0.6",
++      "6"
++    ],
++    "correct_answer": "0.06",
++    "explanation": "The 6 is in the hundredths place, so it represents six hundredths.",
++    "estimated_solving_time_seconds": 35
++  },
++  {
++    "dataset_id": "fractions-and-decimals-05",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "medium",
++    "prompt": "What is 5/6 - 7/15 in lowest terms?",
++    "options": [
++      "11/30",
++      "1/30",
++      "12/30",
++      "2/9"
++    ],
++    "correct_answer": "11/30",
++    "explanation": "Use a common denominator of 30. The numerators become 25 and 14, and their difference is 11.",
++    "estimated_solving_time_seconds": 65
++  },
++  {
++    "dataset_id": "fractions-and-decimals-06",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "medium",
++    "prompt": "How many portions of size 0.07 fit exactly into 0.42?",
++    "options": [
++      "0.6",
++      "60",
++      "6",
++      "5"
++    ],
++    "correct_answer": "6",
++    "explanation": "In hundredths, this is 42 divided by 7. There are six equal portions.",
++    "estimated_solving_time_seconds": 65
++  },
++  {
++    "dataset_id": "fractions-and-decimals-07",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "medium",
++    "prompt": "Which of the following fractions has a terminating base-10 decimal expansion?",
++    "options": [
++      "7/24",
++      "13/40",
++      "3/14",
++      "17/30"
++    ],
++    "correct_answer": "13/40",
++    "explanation": "A fraction in lowest terms terminates when its denominator has no prime factors other than 2 and 5. Among these denominators, only 40 meets that condition.",
++    "estimated_solving_time_seconds": 80
++  },
++  {
++    "dataset_id": "fractions-and-decimals-08",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "medium",
++    "prompt": "What is the mixed number 2 3/8 minus 0.65, expressed as a decimal?",
++    "options": [
++      "1.675",
++      "1.825",
++      "2.025",
++      "1.725"
++    ],
++    "correct_answer": "1.725",
++    "explanation": "The mixed number equals 2.375. Subtracting 0.650 gives 1.725.",
++    "estimated_solving_time_seconds": 75
++  },
++  {
++    "dataset_id": "fractions-and-decimals-09",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "hard",
++    "prompt": "The decimal 0.2777… has one 2 after the decimal point followed by repeating 7s. What fraction in lowest terms equals it?",
++    "options": [
++      "27/99",
++      "27/100",
++      "5/18",
++      "7/25"
++    ],
++    "correct_answer": "5/18",
++    "explanation": "For x = 0.2777…, 10x = 2.777… and 100x = 27.777…. Subtract to get 90x = 25, so x = 5/18.",
++    "estimated_solving_time_seconds": 110
++  },
++  {
++    "dataset_id": "fractions-and-decimals-10",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "hard",
++    "prompt": "A tank holds 5/8 of its full volume. After 0.9 litres are removed, it holds 2/5 of its full volume. What is the tank's capacity?",
++    "options": [
++      "4 litres",
++      "2.25 litres",
++      "3.6 litres",
++      "5 litres"
++    ],
++    "correct_answer": "4 litres",
++    "explanation": "The fraction removed is 5/8 − 2/5 = 9/40. Since 9/40 of the tank equals 0.9 litres, the full capacity is 0.9 ÷ (9/40) = 4 litres.",
++    "estimated_solving_time_seconds": 115
++  },
++  {
++    "dataset_id": "fractions-and-decimals-11",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "hard",
++    "prompt": "A nonnegative decimal rounds to 3.40 to the nearest hundredth, with exact halfway values rounded up. Which range contains exactly the possible original values x?",
++    "options": [
++      "3.395 < x <= 3.405",
++      "3.390 <= x < 3.410",
++      "3.400 <= x < 3.405",
++      "3.395 <= x < 3.405"
++    ],
++    "correct_answer": "3.395 <= x < 3.405",
++    "explanation": "The lower midpoint 3.395 rounds up to 3.40 and belongs to the range. The upper midpoint 3.405 rounds up to 3.41 and is outside the range.",
++    "estimated_solving_time_seconds": 115
++  },
++  {
++    "dataset_id": "fractions-and-decimals-12",
++    "subject": "Quantitative Aptitude",
++    "topic": "Fractions and Decimals",
++    "difficulty": "hard",
++    "prompt": "A student spends 3/8 of a budget. The second purchase uses exactly 0.4 of the balance after the first. The third purchase uses 7/15 of the balance after the second. What fraction of the original budget remains?",
++    "options": [
++      "7/40",
++      "1/5",
++      "3/10",
++      "4/15"
++    ],
++    "correct_answer": "1/5",
++    "explanation": "The remaining fractions at the three steps are 5/8, 3/5, and 8/15, each applied to the balance just before that purchase. Multiplying gives 1/5.",
++    "estimated_solving_time_seconds": 130
++  }
++]
+diff --git a/backend/tests/test_fractions_and_decimals_curriculum.py b/backend/tests/test_fractions_and_decimals_curriculum.py
+new file mode 100644
+index 0000000..26906f8
+--- /dev/null
++++ b/backend/tests/test_fractions_and_decimals_curriculum.py
+@@ -0,0 +1,116 @@
++import json
++from collections import Counter
++from pathlib import Path
++
++import pytest
++
++from backend.tests.test_linear_search_pilot import (
++    ANSWER_FIELDS,
++    CATALOG_HEADERS,
++    pilot_client,
++    response_json,
++)
++from scripts.demo_dataset import questions as demo_questions
++
++
++ROOT = Path(__file__).resolve().parents[2]
++QUESTION_DIR = ROOT / "data" / "questions"
++DIFFICULTIES = {"easy": 4, "medium": 4, "hard": 4}
++QUESTION_FIELDS = (
++    "prompt", "difficulty", "options", "correct_answer", "explanation",
++    "estimated_solving_time_seconds",
++)
++
++
++@pytest.fixture
++def fractions_bank():
++    return json.loads((QUESTION_DIR / "fractions_and_decimals.json").read_text(encoding="utf-8"))
++
++
++def test_fractions_and_decimals_question_bank(fractions_bank):
++    assert {(row["subject"], row["topic"]) for row in fractions_bank} == {
++        ("Quantitative Aptitude", "Fractions and Decimals")
++    }
++    assert Counter(row["difficulty"] for row in fractions_bank) == DIFFICULTIES
++    assert {row["dataset_id"] for row in fractions_bank} == {
++        f"fractions-and-decimals-{n:02}" for n in range(1, 13)
++    }
++
++    pilot = json.loads((QUESTION_DIR / "linear_search_pilot.json").read_text(encoding="utf-8"))
++    legacy = json.loads((QUESTION_DIR / "sample_questions.json").read_text(encoding="utf-8"))
++    existing_prompts = {row["prompt"].strip().casefold() for row in demo_questions() + pilot}
++    existing_prompts.update(row["question"]["prompt"].strip().casefold() for row in legacy)
++    drafted_prompts = {row["prompt"].strip().casefold() for row in fractions_bank}
++    assert len(drafted_prompts) == 12 and "" not in drafted_prompts
++    assert drafted_prompts.isdisjoint(existing_prompts)
++    for row in fractions_bank:
++        options = {option.strip().casefold() for option in row["options"]}
++        assert len(row["options"]) == len(options) == 4 and "" not in options
++        assert row["options"].count(row["correct_answer"]) == 1
++        assert row["explanation"].strip()
++
++
++def test_fractions_and_decimals_catalog_and_assessment(pilot_client, fractions_bank):
++    client = pilot_client
++    subjects = response_json(client.get("/subjects"))
++    subject_id = next(row["id"] for row in subjects if row["name"] == "Quantitative Aptitude")
++    params = {"subject_id": subject_id}
++    created = response_json(client.post(
++        "/topics",
++        headers=CATALOG_HEADERS,
++        json={**params, "name": "Fractions and Decimals"},
++    ), 201)
++    topic_id = created["id"]
++    refreshed = response_json(client.get("/topics", params=params))
++    assert next(row for row in refreshed if row["id"] == topic_id)["prerequisite_topic_id"] is None
++
++    bank_by_id = {}
++    for row in fractions_bank:
++        question_fields = {key: row[key] for key in QUESTION_FIELDS}
++        question = response_json(client.post(
++            "/questions",
++            headers=CATALOG_HEADERS,
++            json={**question_fields, "topic_id": topic_id, "question_type": "mcq", "is_sample": True},
++        ), 201)
++        assert ANSWER_FIELDS.isdisjoint(question)
++        bank_by_id[question["id"]] = row
++
++    for difficulty, count in DIFFICULTIES.items():
++        questions = response_json(client.get(
++            "/questions", params={**params, "topic_id": topic_id, "difficulty": difficulty}
++        ))
++        assert len(questions) == count
++        assert {question["id"] for question in questions} == {
++            question_id for question_id, row in bank_by_id.items() if row["difficulty"] == difficulty
++        }
++        assert all(ANSWER_FIELDS.isdisjoint(question) for question in questions)
++
++    assessment = response_json(client.post("/assessments", json={
++        **params, "title": "Fractions and Decimals curriculum", "question_ids": list(bank_by_id)
++    }), 201)
++    credentials = {"email": "fractions-and-decimals@example.com", "password": "Synthetic fractions password"}
++    response_json(client.post(
++        "/auth/register", json={**credentials, "full_name": "Fractions Student"}
++    ), 201)
++    login = response_json(client.post("/auth/login", json=credentials))
++    headers = {"Authorization": f"Bearer {login['access_token']}"}
++    attempt = response_json(client.post(f"/assessments/{assessment['id']}/start", headers=headers))
++    assert {question["id"] for question in attempt["questions"]} == bank_by_id.keys()
++    assert all(ANSWER_FIELDS.isdisjoint(question) for question in attempt["questions"])
++
++    answers = [{"question_id": qid, "selected_answer": row["correct_answer"]}
++               for qid, row in bank_by_id.items()]
++    attempt_id = attempt["attempt_id"]
++    result = response_json(client.post(
++        f"/assessments/{attempt_id}/submit", headers=headers, json={"answers": answers}
++    ))
++    assert (result["score"], result["total_questions"], result["answered_questions"]) == (100, 12, 12)
++    assert result["topic_performance"] == [{
++        "topic_id": topic_id, "topic_name": "Fractions and Decimals", "total_questions": 12,
++        "answered_questions": 12, "correct_answers": 12, "score": 100,
++    }]
++    for answer in result["answers"]:
++        row = bank_by_id[answer["question_id"]]
++        assert answer["correct_answer"] == row["correct_answer"]
++        assert answer["explanation"] == row["explanation"]
++    assert response_json(client.get(f"/assessments/attempts/{attempt_id}/result", headers=headers)) == result

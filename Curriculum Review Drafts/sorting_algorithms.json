@@ -1,0 +1,194 @@
+[
+  {
+    "dataset_id": "sorting-algorithms-01",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "easy",
+    "prompt": "Which array is the result of sorting [9, -3, 4, -3, 1] in nondecreasing order?",
+    "options": [
+      "[-3, 1, 4, 9]",
+      "[9, 4, 1, -3, -3]",
+      "[-3, -3, 1, 4, 9]",
+      "[-3, 1, -3, 4, 9]"
+    ],
+    "correct_answer": "[-3, -3, 1, 4, 9]",
+    "explanation": "The values go from smallest to largest. Sorting retains both copies of -3.",
+    "estimated_solving_time_seconds": 35
+  },
+  {
+    "dataset_id": "sorting-algorithms-02",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "easy",
+    "prompt": "Ascending selection sort finds the smallest value in the unsorted part and swaps it with the first unsorted value. What is [8, 6, 2, 7] after the first pass?",
+    "options": [
+      "[2, 6, 8, 7]",
+      "[2, 8, 6, 7]",
+      "[6, 2, 7, 8]",
+      "[2, 6, 7, 8]"
+    ],
+    "correct_answer": "[2, 6, 8, 7]",
+    "explanation": "The minimum is 2 at index 2, so it swaps with 8 at index 0. The other positions stay as they were.",
+    "estimated_solving_time_seconds": 45
+  },
+  {
+    "dataset_id": "sorting-algorithms-03",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "easy",
+    "prompt": "Records are sorted by a numeric key. What does a stable sort preserve?",
+    "options": [
+      "The original position of every record.",
+      "The original relative order of records with equal keys.",
+      "The order of records whose keys differ by one.",
+      "The same number of comparisons for every input."
+    ],
+    "correct_answer": "The original relative order of records with equal keys.",
+    "explanation": "Stability concerns ties. If two records have the same key, their relative order in the output matches the input.",
+    "estimated_solving_time_seconds": 40
+  },
+  {
+    "dataset_id": "sorting-algorithms-04",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "easy",
+    "prompt": "A left-to-right bubble sort pass compares each adjacent pair once in order and swaps it when the left value is larger. Where is the largest value of a nonempty array after one full pass?",
+    "options": [
+      "At the first position.",
+      "At the midpoint.",
+      "At its original position for every input.",
+      "At the last position."
+    ],
+    "correct_answer": "At the last position.",
+    "explanation": "When the largest value is compared with its right neighbor, it stays to the right of that neighbor. Consecutive comparisons carry it to the last position.",
+    "estimated_solving_time_seconds": 45
+  },
+  {
+    "dataset_id": "sorting-algorithms-05",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "medium",
+    "prompt": "Insertion sort is about to insert 4 from index 3 of [2, 6, 9, 4, 1] into the already sorted prefix [2, 6, 9]. The larger entries are shifted right by one position. What is the entire array after that insertion?",
+    "options": [
+      "[1, 2, 4, 6, 9]",
+      "[2, 6, 4, 9, 1]",
+      "[4, 2, 6, 9, 1]",
+      "[2, 4, 6, 9, 1]"
+    ],
+    "correct_answer": "[2, 4, 6, 9, 1]",
+    "explanation": "Shift 9 and then 6 right. Place 4 after 2. The entry at index 4 has yet to be processed.",
+    "estimated_solving_time_seconds": 65
+  },
+  {
+    "dataset_id": "sorting-algorithms-06",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "medium",
+    "prompt": "A stable merge combines [(1, A), (4, B), (4, C)] and [(2, D), (4, E), (7, F)] by numeric key, taking from the left input on equal keys. What is the output order of the labels?",
+    "options": [
+      "A, D, E, B, C, F",
+      "A, D, B, C, E, F",
+      "A, B, C, D, E, F",
+      "D, A, B, C, E, F"
+    ],
+    "correct_answer": "A, D, B, C, E, F",
+    "explanation": "The keys 1 and 2 come first. The three records with key 4 then appear in left-input order B, C followed by E from the right input.",
+    "estimated_solving_time_seconds": 70
+  },
+  {
+    "dataset_id": "sorting-algorithms-07",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "medium",
+    "prompt": "Quicksort partitions the entire array [8, 3, 10, 1, 5, 6] around pivot 6, placing all smaller values before it and all larger values after it. What zero-based index does the pivot occupy immediately after that partition?",
+    "options": [
+      "3",
+      "2",
+      "4",
+      "5"
+    ],
+    "correct_answer": "3",
+    "explanation": "Exactly three values, 3, 1, and 5, are smaller than 6. They occupy indices 0 through 2, placing the pivot at index 3.",
+    "estimated_solving_time_seconds": 75
+  },
+  {
+    "dataset_id": "sorting-algorithms-08",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "medium",
+    "prompt": "Selection sort on six entries scans every later entry to find the minimum of each unsorted suffix. It starts each scan with the first unsorted entry as its candidate and uses one key comparison for each later entry. How many key comparisons are made in total?",
+    "options": [
+      "6",
+      "12",
+      "15",
+      "21"
+    ],
+    "correct_answer": "15",
+    "explanation": "The successive scans compare 5, 4, 3, 2, and 1 later entries. The sum is 15, regardless of the input order.",
+    "estimated_solving_time_seconds": 85
+  },
+  {
+    "dataset_id": "sorting-algorithms-09",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "hard",
+    "prompt": "Quicksort chooses the last record in each range as pivot. During partition it places only strictly smaller keys before the pivot, then swaps the pivot into the first position after those smaller keys. It then sorts both remaining ranges. After sorting [(4, A), (4, B), (4, C)] by numeric key, what is the final label order?",
+    "options": [
+      "A, B, C",
+      "C, A, B",
+      "C, B, A",
+      "B, C, A"
+    ],
+    "correct_answer": "C, A, B",
+    "explanation": "The first pivot is C. No keys are smaller, so C swaps with A, yielding C, B, A. In the right range, pivot A then swaps with B, leaving C, A, B. This variant can change the order of equal keys.",
+    "estimated_solving_time_seconds": 120
+  },
+  {
+    "dataset_id": "sorting-algorithms-10",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "hard",
+    "prompt": "Bottom-up merge sort starts with one-entry runs in [6, 1, 8, 3, 7, 2, 5, 4] and merges adjacent runs of sizes 1, then 2, then 4. Count only comparisons between the two current head values while both runs are nonempty. How many comparisons occur over all merges?",
+    "options": [
+      "12",
+      "15",
+      "24",
+      "17"
+    ],
+    "correct_answer": "17",
+    "explanation": "The four size-1 merges cost 4 comparisons total. The two size-2 merges cost 3 each. The final merge of [1, 3, 6, 8] and [2, 4, 5, 7] costs 7, for 17 overall.",
+    "estimated_solving_time_seconds": 130
+  },
+  {
+    "dataset_id": "sorting-algorithms-11",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "hard",
+    "prompt": "You must sort records stably by integer keys from 0 through 50. An output array and 51 counters fit in memory. Which approach gives a worst-case time bound proportional to the number of records plus 51?",
+    "options": [
+      "Use merge sort and take the left record first when keys tie.",
+      "Use quicksort with the first record as each pivot.",
+      "Use counting sort with cumulative counts and fill the output from right to left.",
+      "Use ordinary selection sort over the unsorted suffix."
+    ],
+    "correct_answer": "Use counting sort with cumulative counts and fill the output from right to left.",
+    "explanation": "Counting and cumulative totals take one pass over the records and one over the key range. Filling the output right to left with each key's remaining last index preserves the order of ties.",
+    "estimated_solving_time_seconds": 115
+  },
+  {
+    "dataset_id": "sorting-algorithms-12",
+    "subject": "Data Structures",
+    "topic": "Sorting Algorithms",
+    "difficulty": "hard",
+    "prompt": "In the comparison decision-tree model, sorting five distinct keys must distinguish all 5! input orderings. Each comparison has two possible outcomes. What lower bound does this give on worst-case comparisons?",
+    "options": [
+      "7",
+      "5",
+      "6",
+      "8"
+    ],
+    "correct_answer": "7",
+    "explanation": "A tree of depth d has at most 2^d leaves. There are 120 orderings, and 2^6 = 64 while 2^7 = 128. At least 7 comparisons are required in the worst case.",
+    "estimated_solving_time_seconds": 120
+  }
+]
