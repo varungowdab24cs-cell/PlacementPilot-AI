@@ -45,6 +45,7 @@ function backend(options: { noPath?: boolean; emptyLinks?: boolean; linkError?: 
     if (url==='/api/adaptive/mastery') return json({...emptyMetrics,completed_mcq_activities:completed?1:0});
     if (url==='/api/adaptive/recommendations') return json([]);
     if (url==='/api/subjects') return json([]);
+    if (url==='/api/topics' || url==='/api/assessments/curriculum') return json([]);
     throw new Error('Unexpected '+url+' '+init?.method);
   });
   return {fetcher,plan,wasStarted:()=>started};
@@ -59,8 +60,8 @@ it('shows a local study guide with separately revealed practice and reassessment
   await userEvent.click(await screen.findByText('Learn this topic', { selector: 'summary' }));
   expect(screen.getByRole('heading', { name: 'Ratio and Proportion study guide' })).toBeVisible();
   expect(screen.getByRole('heading', { name: 'Worked example' })).toBeVisible();
-  expect(screen.getByRole('heading', { name: 'Guided practice' })).toBeVisible();
-  expect(screen.getByRole('heading', { name: 'Independent reassessment' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Guided practice (ungraded)' })).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Independent self-check (ungraded)' })).toBeVisible();
   expect(screen.getByText(/Inverse proportion\. Each product is 60/)).not.toBeVisible();
   await userEvent.click(screen.getAllByText('Show solution', { selector: 'summary' })[1]);
   expect(screen.getByText(/Inverse proportion\. Each product is 60/)).toBeVisible();
@@ -231,4 +232,37 @@ it('keeps a launched draft without forcing navigation back after the student lea
   await userEvent.click(screen.getByRole('link',{name:'Assessments'}));
   expect(await screen.findByRole('heading',{name:'Practice',level:1})).toBeVisible();
   expect(screen.getByRole('button',{name:/Attempt 8/})).toBeVisible();
+});
+
+it.each([false, true])('shows prerequisite evidence without treating completion as mastery (sufficient=%s)', async sufficient => {
+  const b = backend(); b.plan.items[0].topic_name = 'Binary Search';
+  const fallback = b.fetcher.getMockImplementation()!;
+  b.fetcher.mockImplementation(async (input, init) => {
+    if (String(input) === '/api/topics') return json([
+      { id: 1, subject_id: 2, name: 'Binary Search', prerequisite_topic_id: 2 },
+      { id: 2, subject_id: 2, name: 'Arrays', prerequisite_topic_id: null },
+    ]);
+    if (String(input) === '/api/adaptive/mastery') return json({ ...emptyMetrics, topics: [
+      { topic_id: 2, topic_name: 'Arrays', mastery_score: sufficient ? 25 : null,
+        mastery_level: sufficient ? 'Weak' : 'Insufficient Data', assessment_count: sufficient ? 2 : 1, is_sufficient: sufficient },
+    ] });
+    return fallback(input, init);
+  });
+  mount();
+  expect(await screen.findByText(sufficient ? /Prerequisite: Arrays · Weak estimated mastery/ : /Prerequisite: Arrays · Insufficient evidence/)).toBeVisible();
+  expect(screen.getByText(/Completing an activity alone does not establish prerequisite mastery/)).toBeVisible();
+  expect(posts(b.fetcher)).toHaveLength(0);
+});
+
+it('retains local study and scored practice when prerequisite reads fail', async () => {
+  const b = backend(); b.plan.items[0].topic_name = 'Binary Search';
+  const fallback = b.fetcher.getMockImplementation()!;
+  b.fetcher.mockImplementation(async (input, init) => String(input) === '/api/topics' ? json({}, 503) : fallback(input, init));
+  mount();
+  expect(await screen.findByText(/Prerequisite evidence unavailable/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Start practice' })).toBeEnabled();
+  await userEvent.click(screen.getByText('Learn this topic', { selector: 'summary' }));
+  expect(screen.getByRole('heading', { name: 'Binary Search study guide' })).toBeVisible();
+  expect(screen.getByText(/These lesson exercises are ungraded self-checks/)).toBeVisible();
+  expect(posts(b.fetcher)).toHaveLength(0);
 });

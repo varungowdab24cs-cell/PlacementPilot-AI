@@ -8,6 +8,8 @@ import { Card, PageTitle, Status } from '../components';
 import { CurriculumLesson } from '../CurriculumLesson';
 import { useResource } from '../useResource';
 import type { LearningLink } from '../pathContracts';
+import type { Topic } from '../assessmentContracts';
+import type { Mastery } from '../contracts';
 
 export function LearningPathPage() {
   const { session } = useSession(); const { workspace, state } = useAssessments(); const navigate = useNavigate();
@@ -31,6 +33,10 @@ export function LearningPathPage() {
     }
   }, [session, workspace]);
   const path = useResource(load, revision + state.completionRevision);
+  const loadTopics = useCallback((signal: AbortSignal) => session.learningTopics(signal), [session]);
+  const loadMastery = useCallback((signal: AbortSignal) => session.mastery(signal), [session]);
+  const topics = useResource(loadTopics, revision + state.completionRevision);
+  const mastery = useResource(loadMastery, revision + state.completionRevision);
   const activePath = path.data && path.data !== 'no_focus' ? path.data : null;
   // One request per unique topic per load, shared by all matching activities.
   const loadLinks = useCallback(async (signal: AbortSignal) => {
@@ -64,7 +70,10 @@ export function LearningPathPage() {
         const completed = item.practice_state === 'completed';
         const res = resources.data?.[item.topic_id];
         return <Card key={item.id} title={item.topic_name} className="path-activity"><div className="heading-row"><span>{enumLabel(item.difficulty)} · {enumLabel(item.activity_type)}</span><strong>{enumLabel(item.practice_state)}</strong></div>
-          <p>{item.title}</p><details><summary>Why this activity?</summary><p>{item.rationale}</p></details>
+          <p>{item.title}</p>
+          <PrerequisiteEvidence topicId={item.topic_id} topics={topics.data} mastery={mastery.data}
+            loading={topics.loading || mastery.loading} failed={Boolean(topics.error || mastery.error)} />
+          <details><summary>Why this activity?</summary><p>{item.rationale}</p></details>
           <p className="help-text">{item.available_questions} matching MCQs · Activity status: {enumLabel(item.status)}</p>
           {item.unavailable_reason && <Status>{item.unavailable_reason}</Status>}
           {item.activity_type !== 'practice' && <p>This activity type is not supported as MCQ practice here.</p>}
@@ -81,4 +90,19 @@ export function LearningPathPage() {
           </details></Card>;
       })}</section></>}
   </>;
+}
+
+function PrerequisiteEvidence({ topicId, topics, mastery, loading, failed }: {
+  topicId: number; topics?: Topic[]; mastery?: Mastery; loading: boolean; failed: boolean;
+}) {
+  if (loading) return <p className="help-text">Loading prerequisite evidence…</p>;
+  const topic = topics?.find(row => row.id === topicId);
+  if (failed || topic?.prerequisite_topic_id === undefined) return <p className="help-text">Prerequisite evidence unavailable. Refresh the path to try again; this does not establish readiness.</p>;
+  if (topic.prerequisite_topic_id === null) return <p className="help-text">No prerequisite is recorded for this topic.</p>;
+  const prerequisite = topics?.find(row => row.id === topic.prerequisite_topic_id);
+  if (!prerequisite) return <p className="help-text">Prerequisite details unavailable. Refresh the path to try again.</p>;
+  const evidence = mastery?.topics.find(row => row.topic_id === prerequisite.id);
+  return <p className="help-text">Prerequisite: {prerequisite.name} · {evidence?.is_sufficient && evidence.mastery_score !== null
+    ? `${enumLabel(evidence.mastery_level)} estimated mastery (${evidence.mastery_score}%)`
+    : 'Insufficient evidence'}. Completing an activity alone does not establish prerequisite mastery.</p>;
 }

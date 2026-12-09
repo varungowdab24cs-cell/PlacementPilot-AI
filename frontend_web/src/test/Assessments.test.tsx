@@ -11,12 +11,13 @@ import type { AssessmentResult } from '../assessmentContracts';
 
 const sessions: StudentSession[] = [];
 afterEach(() => { sessions.forEach(s => s.logout()); sessions.length = 0; });
-interface Options { lost?: boolean; unresolved?: boolean; reject?: number; foreign?: boolean; createLost?: boolean; curriculum?: boolean }
+interface Options { lost?: boolean; unresolved?: boolean; reject?: number; foreign?: boolean; createLost?: boolean; curriculum?: boolean; curriculumError?: boolean }
 function backend(options: Options = {}) {
   let selected = questions; let saved: AssessmentResult | null = null;
   const fetcher = vi.spyOn(globalThis,'fetch').mockImplementation(async (input, init) => {
     const url = new URL(String(input),'http://test.local'); const path = url.pathname;
     if (path === '/api/students/me') return json(student);
+    if (path === '/api/assessments/curriculum' && options.curriculumError) return json({}, 503);
     if (path === '/api/assessments/curriculum') return json(options.curriculum ? [
       { id: 31, title: 'Curriculum benchmark', phase: 'benchmark', question_count: 30 },
       { id: 32, title: 'Curriculum reassessment', phase: 'reassessment', question_count: 30 },
@@ -35,7 +36,7 @@ function backend(options: Options = {}) {
     }
     if (path === '/api/assessments/3/start') return json({...attempt,questions:selected});
     if (/\/attempts\/\d+\/result$/.test(path)) return options.unresolved || !saved ? json({},409) : json(saved);
-    if (/\/attempts\/\d+$/.test(path)) return options.foreign ? json({},404) : json(attempt);
+    if (/\/attempts\/\d+$/.test(path)) return options.foreign ? json({},404) : json({ ...attempt, assessment_id: options.curriculum ? 32 : attempt.assessment_id });
     if (path === '/api/assessments/8/submit') {
       if (options.reject) return json({},options.reject);
       const body = JSON.parse(init?.body as string);
@@ -130,8 +131,8 @@ it('renders literal multiline content, clears answers, and preserves association
 it('allows all-unanswered submission and reviews every assessed question without timing',async () => {
   const {fetcher} = backend(); mount(); await start(); await userEvent.click(screen.getByRole('button',{name:'Submit assessment'}));
   expect(await screen.findByText('0%',{selector:'.result-score'})).toBeInTheDocument();
-  expect(screen.getByRole('heading',{name:'Benchmark result · attempt 8'})).toHaveFocus();
-  expect(screen.getByText('Benchmark submissions regenerate recommendations and your learning path from saved evidence.')).toBeVisible();
+  expect(screen.getByRole('heading',{name:'Assessment result · attempt 8'})).toHaveFocus();
+  expect(screen.getByText('Scored assessment submissions update saved evidence and recommendations.')).toBeVisible();
   expect(screen.getByText('0 correct / 2 assessed questions')).toBeInTheDocument();
   const review = screen.getByRole('region',{name:'Complete question review'});
   expect(within(review).getAllByRole('heading',{level:2})).toHaveLength(2);
@@ -148,7 +149,7 @@ it('recovers a lost HTTP response with a result GET and refreshes dashboard/hist
   await userEvent.click(screen.getByRole('link',{name:'Return to dashboard'}));
   expect(await screen.findByText('1 correct / 2 assessed questions')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('link',{name:'Saved benchmark'}));
-  expect(await screen.findByRole('heading',{name:'Benchmark result · attempt 8'})).toBeInTheDocument();
+  expect(await screen.findByRole('heading',{name:'Assessment result · attempt 8'})).toBeInTheDocument();
 });
 
 it('retains an unresolved payload, locks editing, and retries exactly the same body',async () => {
@@ -219,4 +220,51 @@ it('expires and clears drafts before another authenticated generation',async () 
   act(()=>session.authenticate('other-student',3600));
   await screen.findByRole('heading',{name:'Benchmark assessments'});
   expect(screen.queryByText('Continue an attempt')).not.toBeInTheDocument();
+});
+
+it('shows curriculum loading, then a distinct unavailable-catalog state without writes', async () => {
+  const { fetcher } = backend();
+  const fallback = fetcher.getMockImplementation()!;
+  let resolve!: (value: Response) => void;
+  fetcher.mockImplementation((input, init) => String(input) === '/api/assessments/curriculum'
+    ? new Promise<Response>(r => { resolve = r; }) : fallback(input, init));
+  mount();
+  expect(await screen.findByText('Loading curriculum assessments…')).toBeVisible();
+  await act(async () => { resolve(json([])); });
+  expect(await screen.findByText(/No curriculum forms are available/)).toBeVisible();
+  expect(posts(fetcher)).toHaveLength(0);
+});
+
+it('recovers curriculum forms after API failure without creating or starting an assessment', async () => {
+  const options = { curriculum: true, curriculumError: true };
+  const { fetcher } = backend(options); mount();
+  expect(await screen.findByRole('alert')).toHaveTextContent('Curriculum assessments could not be loaded');
+  expect(screen.queryByRole('button', { name: 'Curriculum reassessment' })).not.toBeInTheDocument();
+  options.curriculumError = false;
+  await userEvent.click(screen.getByRole('button', { name: 'Retry curriculum assessments' }));
+  expect(await screen.findByRole('button', { name: 'Curriculum reassessment' })).toBeEnabled();
+  expect(posts(fetcher)).toHaveLength(0);
+});
+
+it('identifies the scored reassessment on launch and after retrieving a saved result', async () => {
+  backend({ curriculum: true }); mount();
+  await userEvent.click(await screen.findByRole('button', { name: 'Curriculum reassessment' }));
+  expect(await screen.findByRole('heading', { name: 'Curriculum reassessment' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Submit reassessment' })).toBeEnabled();
+  expect(screen.getByText(/Curriculum reassessment · Answers are graded/)).toBeVisible();
+});
+
+it('recovers the reassessment identity using existing form IDs rather than treating it as a benchmark', async () => {
+  const { setSaved } = backend({ curriculum: true });
+  setSaved({ ...result, assessment_id: 32 }); mount('/assessments?result=8');
+  expect(await screen.findByRole('heading', { name: 'Curriculum reassessment result · attempt 8' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'View analytics' })).toHaveAttribute('href', '/analytics');
+  expect(screen.getByText(/This scored curriculum reassessment regenerated/)).toBeVisible();
+});
+
+it('keeps a saved result readable without inventing its phase when form metadata is unavailable', async () => {
+  const { setSaved } = backend({ curriculumError: true });
+  setSaved(result); mount('/assessments?result=8');
+  expect(await screen.findByRole('heading', { name: 'Assessment result · attempt 8' })).toBeVisible();
+  expect(screen.queryByRole('heading', { name: /Benchmark result/ })).not.toBeInTheDocument();
 });
