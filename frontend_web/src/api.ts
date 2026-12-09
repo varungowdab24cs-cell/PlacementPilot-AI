@@ -149,6 +149,7 @@ export class StudentSession {
   history(signal: AbortSignal) { return this.request('/assessments/history', recentResults, { signal }); }
   curriculumBenchmarks(signal: AbortSignal) { return this.request('/assessments/curriculum', curriculumBenchmarks, { signal }); }
   subjects(signal: AbortSignal) { return this.request('/subjects', subjects, { signal }); }
+  learningTopics(signal: AbortSignal) { return this.request('/topics', topics, { signal }); }
   topics(subjectId: number, signal: AbortSignal) { return this.request(`/topics?subject_id=${subjectId}`, topics, { signal }); }
   questions(filters: { subject_id: number; topic_id?: number; difficulty?: string }, signal: AbortSignal) {
     const query = new URLSearchParams(Object.entries(filters).map(([key,value]) => [key,String(value)]));

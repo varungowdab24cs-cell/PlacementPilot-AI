@@ -1,6 +1,6 @@
 export type Difficulty = 'easy' | 'medium' | 'hard';
 export interface Subject { id: number; name: string }
-export interface Topic extends Subject { subject_id: number }
+export interface Topic extends Subject { subject_id: number; prerequisite_topic_id?: number | null }
 export interface SafeQuestion {
   id: number; topic_id: number; prompt: string; question_type: 'mcq'; difficulty: Difficulty; options: string[];
   estimated_solving_time_seconds: number;
@@ -40,7 +40,11 @@ export function subjects(value: unknown): Subject[] {
 }
 export function topics(value: unknown): Topic[] {
   subjects(value);
-  return (value as unknown[]).map(row => { const v = obj(row); id(v.subject_id); return { id: v.id, name: v.name, subject_id: v.subject_id }; });
+  return (value as unknown[]).map(row => {
+    const v = obj(row); id(v.subject_id);
+    if (v.prerequisite_topic_id !== undefined && v.prerequisite_topic_id !== null) id(v.prerequisite_topic_id);
+    return { id: v.id, name: v.name, subject_id: v.subject_id, prerequisite_topic_id: v.prerequisite_topic_id };
+  });
 }
 export function safeQuestions(value: unknown): SafeQuestion[] {
   if (!Array.isArray(value)) throw new Error('Invalid questions');
