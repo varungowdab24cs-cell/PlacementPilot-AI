@@ -59,6 +59,10 @@ scripts/
 
 ## Setup
 
+For a new Windows installation with the expanded curriculum, follow the
+[fresh-clone setup guide](docs/fresh_clone_setup.md). It includes dependency
+installation, database creation, and the combined website launcher.
+
 From the repository root, create and activate a virtual environment:
 
 ```powershell
